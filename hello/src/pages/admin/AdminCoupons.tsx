@@ -222,7 +222,7 @@ const AdminCoupons = () => {
 
           <Table className="border-2 table-auto rounded-lg border-purple-600">
             <TableCaption>
-              {coupons.length > 0 && (
+              {coupons?.length > 0 && (
                 <Pagination>
                   <PaginationContent className="gap-10">
                     <PaginationItem>
@@ -277,7 +277,7 @@ const AdminCoupons = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {coupons.length > 0 ? (
+              {coupons?.length > 0 ? (
                 coupons.map((coupon) => (
                   <TableRow key={coupon._id}>
                     <TableCell className="flex  justify-center">

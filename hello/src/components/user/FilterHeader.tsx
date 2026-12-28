@@ -105,7 +105,7 @@ const FilterHeader: React.FC<Props> = ({
               <SelectGroup>
                 <SelectLabel>Categories</SelectLabel>
                 <SelectItem value={"All"}>All</SelectItem>
-                {categories.map((value: ICategory) => (
+                {categories?.map((value: ICategory) => (
                   <SelectItem key={value._id} value={value.title}>
                     {value.title}
                   </SelectItem>
@@ -120,7 +120,7 @@ const FilterHeader: React.FC<Props> = ({
             <SelectContent>
               <SelectGroup>
                 <SelectLabel>Topic</SelectLabel>
-                {topics.length > 0 ? (
+                {topics?.length > 0 ? (
                   <>
                     <SelectItem value={"All"}>All</SelectItem>
                     {topics.map((val, index) => (

@@ -31,11 +31,11 @@ const Courses = () => {
   const [cart, setCart] = useState<ICart>();
   const [page, setPage] = useState(1);
   const [totalPage, setTotalPage] = useState(0);
-  const userId = useSelector((state:IUser)=>state._id);
+  const userId = useSelector((state: IUser) => state._id);
   const [plans, setPlans] = useState<IUserSubscribe[]>([]);
   const navigate = useNavigate();
-  const {doRequest,err} = useRequest();
-  
+  const { doRequest, err } = useRequest();
+
   const handleCourse = useCallback(
     (courses: ICourse[]) => {
       setCurses(courses);
@@ -49,59 +49,59 @@ const Courses = () => {
     [setTotalPage, setPage]
   );
 
-  useEffect(()=>{
-     if(userId){
-       doRequest({
-            url:`${userRoutes.Cart}/${userId}`,
-            method:"get",
-            body:{},
-            onSuccess:(data)=>{
-              setCart(data.cart);
-            }
-      });
-  
+  useEffect(() => {
+    if (userId) {
       doRequest({
-        url:`${userRoutes.subscribe}/${userId}`,
-        method:"get",
-        body:{},
-        onSuccess:(data)=>{
+        url: `${userRoutes.Cart}/${userId}`,
+        method: "get",
+        body: {},
+        onSuccess: (data) => {
+          setCart(data.cart);
+        }
+      });
+
+      doRequest({
+        url: `${userRoutes.subscribe}/${userId}`,
+        method: "get",
+        body: {},
+        onSuccess: (data) => {
           setPlans(data.plans);
         }
       })
-     }
+    }
 
-  },[userId]);
+  }, [userId]);
 
-  const handleCart = (courseId:string) =>{
-     doRequest({
-      url:`${userRoutes.addToCart}?courseId=${courseId}`,
-      method:"post",
-      body:{userId},
-      onSuccess:(data)=>{ 
-            setCart(data.cart);
-            toast.success("Item Added to cart");
+  const handleCart = (courseId: string) => {
+    doRequest({
+      url: `${userRoutes.addToCart}?courseId=${courseId}`,
+      method: "post",
+      body: { userId },
+      onSuccess: (data) => {
+        setCart(data.cart);
+        toast.success("Item Added to cart");
       }
     })
   }
 
-  useEffect(()=>{
-      err?.map((err)=>toast.error(err.message))
-  },[err]);
- 
+  useEffect(() => {
+    err?.map((err) => toast.error(err.message))
+  }, [err]);
+
   return (
     <>
       <Header />
       <FilterHeader handleCourse={handleCourse} handlePage={handlePage} page={page} />
       <div className="container  mx-auto ">
-        {courses.length > 0 ? (
+        {courses?.length > 0 ? (
           <>
             <div className="relative flex justify-center my-4">
-              <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 1.2 }}
-               className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-2 md:gap-4 lg:gap-4 mx-1 md:mx-5 lg:mx-5 mt-4">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 1.2 }}
+                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-2 md:gap-4 lg:gap-4 mx-1 md:mx-5 lg:mx-5 mt-4">
                 {courses.map((course) => (
                   <div
                     className="w-full border shadow-lg overflow-hidden"
@@ -127,19 +127,19 @@ const Courses = () => {
                       <div className="space-y-1">
                         <Button
                           type="button"
-                            onClick={() =>
-                              navigate(`/user/courseDetailes/${course._id}`)
-                            }
+                          onClick={() =>
+                            navigate(`/user/courseDetailes/${course._id}`)
+                          }
                           className="bg-teal-500 cursor-pointer text-sm w-full text-white hover:bg-teal-300 transition-all hover:scale-105"
                         >
                           View Details
                         </Button>
                         <Button
                           type="button"
-                          onClick={()=>course.students.some((student)=>student._id == userId) || plans.some((sub)=>sub.subscriptionId.instructorId._id == course.instructorId._id)? navigate(`/user/playCourse/${course._id}`):cart?.courses.some((cour)=>cour._id == course._id )?navigate('/user/cart'):handleCart(course._id)}
+                          onClick={() => course.students.some((student) => student._id == userId) || plans.some((sub) => sub.subscriptionId.instructorId._id == course.instructorId._id) ? navigate(`/user/playCourse/${course._id}`) : cart?.courses.some((cour) => cour._id == course._id) ? navigate('/user/cart') : handleCart(course._id)}
                           className="bg-teal-500 cursor-pointer  text-sm w-full text-white hover:bg-teal-300 transition-all hover:scale-105"
-                          >
-                          {course.students.some((student)=>student._id == userId) || plans.some((sub)=>sub.subscriptionId.instructorId._id == course.instructorId._id)?"Go To Class":cart?.courses.some((cour)=>cour._id == course._id )?"Go To Cart":"Add To Cart"}
+                        >
+                          {course.students.some((student) => student._id == userId) || plans.some((sub) => sub.subscriptionId.instructorId._id == course.instructorId._id) ? "Go To Class" : cart?.courses.some((cour) => cour._id == course._id) ? "Go To Cart" : "Add To Cart"}
                         </Button>
                       </div>
                     </div>
@@ -180,7 +180,7 @@ const Courses = () => {
           ))}
           <PaginationItem>
             <PaginationNext
-             className={`${page !== totalPage ? "cursor-pointer" : ""}`}
+              className={`${page !== totalPage ? "cursor-pointer" : ""}`}
               onClick={() =>
                 setPage((prev) => (prev !== totalPage ? prev + 1 : prev))
               }

@@ -14,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import ScrollProgressBar from "../motions/ScrollProgressBar";
 
 const Header = () => {
   const [open, setOpen] = useState(false);
@@ -93,20 +94,20 @@ const Header = () => {
             </li>
           ))}
           {userId ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild >
-                  <Avatar>
-                    <AvatarImage src={image} />
-                    <AvatarFallback>
-                      <i className="bi bi-person-circle"></i>
-                    </AvatarFallback>
-                  </Avatar>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" >
-                  <DropdownMenuItem><Link to={"/user/profile"}>Profile</Link></DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild >
+                <Avatar>
+                  <AvatarImage src={image} />
+                  <AvatarFallback>
+                    <i className="bi bi-person-circle"></i>
+                  </AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" >
+                <DropdownMenuItem><Link to={"/user/profile"}>Profile</Link></DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
               <StarBorder as="button" thickness={3} color="red" speed="2s">
@@ -139,19 +140,19 @@ const Header = () => {
           ))}
           {userId ? (
             <DropdownMenu>
-                <DropdownMenuTrigger asChild >
-                  <Avatar>
-                    <AvatarImage src={image} />
-                    <AvatarFallback>
-                      <i className="bi bi-person-circle"></i>
-                    </AvatarFallback>
-                  </Avatar>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" >
-                  <DropdownMenuItem><Link to={"/user/profile"}>Profile</Link></DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <DropdownMenuTrigger asChild >
+                <Avatar>
+                  <AvatarImage src={image} />
+                  <AvatarFallback>
+                    <i className="bi bi-person-circle"></i>
+                  </AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" >
+                <DropdownMenuItem><Link to={"/user/profile"}>Profile</Link></DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>Sign Out</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
               <StarBorder as="button" thickness={3} color="red" speed="2s">
@@ -168,7 +169,9 @@ const Header = () => {
           )}
         </ul>
       )}
+      <ScrollProgressBar />
     </>
+
   );
 };
 

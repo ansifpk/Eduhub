@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "motion/react";
 
 type StarBorderProps<T extends React.ElementType> =
   React.ComponentPropsWithoutRef<T> & {
@@ -38,7 +39,9 @@ const StarBorder = <T extends React.ElementType = "button">({
       />
 
       <span className="relative z-10 bg-gradient-to-b from-black to-gray-900 border border-gray-800 rounded-full p-2 text-white">
-        {children}
+        <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+         {children}
+        </motion.div>
       </span>
     </Component>
   );

@@ -1,4 +1,5 @@
 import type { IUser } from "@/@types/userType";
+import Ex from "@/components/motions/ex";
 import React, { Suspense } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
@@ -111,6 +112,12 @@ const UserRouter = () => {
           path="/user/changeEmail"
           element={
             userId ? <ChangeEmail /> : <Navigate to={"/signIn"} replace />
+          }
+        />
+        <Route
+          path="/user/ex"
+          element={
+             <Ex />
           }
         />
         <Route

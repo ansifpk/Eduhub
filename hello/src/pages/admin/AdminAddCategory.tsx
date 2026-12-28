@@ -46,13 +46,13 @@ const AdminAddCategory = () => {
   });
   const handleTopic = async () => {
     const topics = watch("topics");
-    if (topicRef.current!.value.length == 0) {
+    if (topicRef?.current!.value?.length == 0) {
       return;
     }
     if (topics.includes(topicRef.current!.value)) {
       return toast.error("This topic already includes");
     }
-    if (topics.length < 8) {
+    if (topics?.length < 8) {
       topics.push(topicRef.current!.value);
       topicRef.current!.value = "";
       setValue("topics", topics);
