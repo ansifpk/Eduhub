@@ -1,4 +1,3 @@
-import { JwtPayload } from "jsonwebtoken"
 import { Iuser } from "../../entities/user"
 
 export interface IToken {

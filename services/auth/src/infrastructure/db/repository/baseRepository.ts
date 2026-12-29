@@ -1,5 +1,12 @@
+import { IBaseRepository } from "../../../domain/interfaces/IBaseRepository";
 
-export class BaseRepository<T> {
+/**
+ * Generic mongoose-backed CRUD base. Implements IBaseRepository<T>, so every
+ * method here is contract-checked against the domain port — subclasses
+ * (User/Admin/InstructorRepository) may narrow signatures (bivariance) but
+ * never silently drift from the contract.
+ */
+export class BaseRepository<T> implements IBaseRepository<T> {
     constructor(protected model: any) { }
 
     async updateById(_id: string, update: any): Promise<T | null> {
