@@ -16,6 +16,5 @@ export interface IJwt{
     createAccessAndRefreashToken(id:string): Promise <IToken>
     frogetPassword(id:string): Promise <string>
     verifyJwt(token:string): Promise<Object>
-    verifyAccessJwt(token:string): Promise <any>
     verifyRefreshJwt(token:string): Promise <payload|void>
 }

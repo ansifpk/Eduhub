@@ -1,6 +1,7 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
 import { ITokenCheck } from "../interfaces/user/useCases/ITokenCheck";
+import { logger } from "../../shared/logger";
 
 export class TockenCheck implements ITokenCheck {
     constructor(private readonly _jwtToken:IJwt) {
@@ -21,7 +22,7 @@ export class TockenCheck implements ITokenCheck {
                 throw new BadRequestError(ErrorMessages.INVALID_TOKEN);
               }
             } catch (error) {
-              console.error(error);
+              logger.error({ useCase: "tockenCheck", err: error }, "tockenCheck failed");
               throw error;
             }
           }

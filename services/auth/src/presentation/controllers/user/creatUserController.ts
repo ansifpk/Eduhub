@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { NotAuthorizedError, StatusCodes } from "@eduhublearning/common";
 import { IController } from "../../../shared/IController";
 import { ICreateUser } from "../../../application/interfaces/user/useCases/ICreateUser";
+import { setAuthCookie, clearAuthCookie } from "../../helpers/cookies";
 
 
 
@@ -30,26 +31,9 @@ export class CreatUserController implements IController {
       if (result) {
         // pure presentation: clear the verification cookie, set auth cookies,
         // echo the DTO the use case already mapped (entity never reaches here)
-       res.cookie('verificationToken','',{
-        httpOnly:true,
-        path:"/",
-        expires:new Date(0)
-       });
-
-       res.cookie('accessToken',result.tokens.accessToken,{
-          httpOnly: true,
-          secure: process.env.NODE_ENV !== "development",
-          sameSite:process.env.NODE_ENV !== 'development'?'none':'strict',
-          path:"/",
-          maxAge:15 * 60 * 1000,
-        });
-        res.cookie('refreshToken',result.tokens.refreshToken,{
-          httpOnly:true,
-          secure:process.env.NODE_ENV !== 'development',
-          sameSite:process.env.NODE_ENV !== 'development'?'none':'strict',
-          path:"/",
-          maxAge:30 * 24 * 60 * 60 * 1000,
-        });
+        clearAuthCookie(res, 'verificationToken');
+        setAuthCookie(res, 'accessToken', result.tokens.accessToken, 15 * 60 * 1000);
+        setAuthCookie(res, 'refreshToken', result.tokens.refreshToken, 30 * 24 * 60 * 60 * 1000);
       res.status(StatusCodes.CREATED).send({ succusse: true, user: result.user });
       }
         } catch (error) {

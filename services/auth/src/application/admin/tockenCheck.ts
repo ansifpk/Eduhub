@@ -1,5 +1,6 @@
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
 import { ITokenCheck } from "../interfaces/admin/useCases/ITokenCheck";
+import { logger } from "../../shared/logger";
 
 export class AdminTockenCheck implements ITokenCheck {
    constructor(private readonly jwt:IJwt){}
@@ -15,7 +16,7 @@ export class AdminTockenCheck implements ITokenCheck {
         }
         
       } catch (error) {
-        console.error(error)
+        logger.error({ useCase: "tockenCheck", err: error }, "tockenCheck failed");
         throw error;
       }
     }

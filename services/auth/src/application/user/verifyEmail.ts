@@ -4,6 +4,7 @@ import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRe
 import { IOtpGenerator } from "../../domain/interfaces/serviceInterfaces/IOtpagenerator";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { ISentEmail } from "../../domain/interfaces/serviceInterfaces/ISentEmail";
+import { logger } from "../../shared/logger";
 
 export class VerifyEmail implements IVerifyEmail {
     constructor(
@@ -14,7 +15,7 @@ export class VerifyEmail implements IVerifyEmail {
     ) {
         
     }
-    public async execute(input: {userId:string,email:string}): Promise<string|void> {
+    public async execute(input: {userId:string,email:string}): Promise<void> {
          try {
               if(!/^[A-Za-z0-9.%+-]+@gmail\.com$/.test(input.email)){
                 throw new BadRequestError(ErrorMessages.EMAIL_VALIDATION);
@@ -35,9 +36,11 @@ export class VerifyEmail implements IVerifyEmail {
               // OTP never logged — keep secrets out of stdout
               await this._otpRepository.createOtp(input.email, OTP);
               await this._sentEmail.sentEmailVerification(input.email, OTP);
-              return OTP;
+              // deliberately does NOT return the OTP: it belongs to the inbox
+              // only (the old API echoed it in the response — anyone who knew
+              // userId+email could read it without ever touching the mailbox)
             } catch (error) {
-              console.error(error);
+              logger.error({ useCase: "verifyEmail", err: error }, "verifyEmail failed");
               throw error;
             }
     }

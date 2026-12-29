@@ -9,10 +9,11 @@ export class ForgetPasswordController implements IController {
 
     public async handle(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-     const data = await this._useCase.execute({email:req.body.email});
-     if (data) {
-        res.status(StatusCodes.NO_CONTENT).send({ sucess: true });
-     }
+     // void on success — the use case throws on failure, so respond
+     // unconditionally (the old `if (data)` guard hung the request forever
+     // once the use case stopped returning a value)
+     await this._useCase.execute({email:req.body.email});
+     res.status(StatusCodes.NO_CONTENT).send({ sucess: true });
    } catch (error) {
     next(error);
    }

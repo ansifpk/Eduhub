@@ -1,11 +1,13 @@
 import { Consumer, Kafka, Partitioners, Producer } from 'kafkajs'
 import dotenv from 'dotenv';
+import { logger } from "../../shared/logger";
 dotenv.config(); 
 
 class KafkaWrapper {
     private _kafka: Kafka
     private _producer?: Producer;
     private _consumer?: Consumer;
+    private _consumers: Consumer[] = [];
     constructor() {                
         this._kafka = new Kafka({
             clientId: 'auth-service',
@@ -17,10 +19,12 @@ class KafkaWrapper {
         try {
             this._producer = this._kafka.producer({ createPartitioner: Partitioners.DefaultPartitioner });
             await this._producer.connect();
-            console.log('Connected to Kafka');
+            logger.info({ clientId: 'auth-service', brokers: process.env.KAFKA_BROKER }, "kafka producer connected");
         } catch (error) {
-            console.error('Error connecting to Kafka:', error);
-            
+            // rethrow: boot must fail fast (ApiServer exits, kubelet restarts)
+            // instead of serving traffic where every publish throws at request
+            logger.error({ brokers: process.env.KAFKA_BROKER, err: error }, "kafka producer connect failed");
+            throw error;
         }
     }
 
@@ -37,18 +41,29 @@ class KafkaWrapper {
     async createConsumer(groupId: string) {
         this._consumer = this._kafka.consumer({ groupId,retry: { retries: 5 } });
         await this._consumer.connect();
-        console.log('consumer connected');
+        this._consumers.push(this._consumer);
+        logger.info({ groupId }, "kafka consumer connected");
         return this.consumer
     }
 
 
 
     async disconnectFromKafka() {
+        // graceful shutdown: leave all consumer groups cleanly (avoids the
+        // rebalance storm on every rollout), then drop the producer
+        for (const consumer of this._consumers) {
+            try {
+                await consumer.disconnect();
+            } catch (error) {
+                logger.error({ err: error }, "kafka consumer disconnect failed");
+            }
+        }
+        this._consumers = [];
         try {
             await this._producer?.disconnect();
-            console.log('kafka disconnected')
+            logger.info("kafka disconnected")
         } catch (error) {
-            console.log('somehting wrong when disconcet kafka')
+            logger.error({ err: error }, "kafka producer disconnect failed");
         }
     }
 }

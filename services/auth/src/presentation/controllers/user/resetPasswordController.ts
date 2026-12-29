@@ -10,10 +10,10 @@ export class ResetPasswordController implements IController{
        try {
     const {userId} = req.params
     const {password,newPassword,conPassword} = req.body
-     const data = await this._useCase.execute({userId,password,newPassword,conPassword});
-     if (data) {
-        res.status(StatusCodes.OK).send({ success: true });
-     }
+    // void on success — throws on failure, so respond unconditionally
+    // (the old `if (data)` guard hung the request once data was void)
+    await this._useCase.execute({userId,password,newPassword,conPassword});
+    res.status(StatusCodes.OK).send({ success: true });
    } catch (error) {
     next(error);
    }

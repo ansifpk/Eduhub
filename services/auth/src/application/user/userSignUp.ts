@@ -7,6 +7,7 @@ import { IOtpGenerator } from "../../domain/interfaces/serviceInterfaces/IOtpage
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { ISentEmail } from "../../domain/interfaces/serviceInterfaces/ISentEmail";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
+import { logger } from "../../shared/logger";
 
 export class UserSignUp implements IUserSignUp {
     constructor(
@@ -55,7 +56,7 @@ export class UserSignUp implements IUserSignUp {
       });
       return token; 
     } catch (err) {
-      console.error(err);
+      logger.error({ useCase: "userSignUp", err: err }, "userSignUp failed");
       throw err;
     }
     }

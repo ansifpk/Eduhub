@@ -10,15 +10,15 @@ export class ChangePasswordConstroller implements IController {
     public async handle(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
       const {email,password,confirmPassword} = req.body;
-      const data = await this._useCase.execute(
+      // void on success — throws on failure, so respond unconditionally
+      // (the old `if (data)` guard hung the request once data was void)
+      await this._useCase.execute(
        { email,
         password,
         confirmPassword,
         }
       );
-      if (data) {
-         res.status(StatusCodes.NO_CONTENT).send({ sucess: true });
-      }
+      res.status(StatusCodes.NO_CONTENT).send({ sucess: true });
     } catch (error) {
       next(error)
     }

@@ -5,6 +5,7 @@ import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPa
 import { IInstructorRepository } from "../../domain/interfaces/instructor/repositories/IInstructorRepository";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";
+import { logger } from "../../shared/logger";
 
 export class InstructorLogin implements IInstructorLogin{
     constructor(
@@ -35,7 +36,7 @@ export class InstructorLogin implements IInstructorLogin{
                throw new BadRequestError(ErrorMessages.INVALID_CREDENCIALS)
               }
             } catch (error) {
-               console.error(error)
+               logger.error({ useCase: "instructorLogin", err: error }, "instructorLogin failed");
                throw error;
            }
     }

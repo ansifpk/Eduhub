@@ -5,6 +5,7 @@ import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPa
 import { ILoginUser } from "../interfaces/user/useCases/ILoginUser";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";
+import { logger } from "../../shared/logger";
 
 
 
@@ -47,7 +48,7 @@ export class LoginUser implements ILoginUser {
               const userDto = mapUserToLoginDto(user)
               return { token, user:userDto };
             } catch (err) {
-              console.error(err);
+              logger.error({ useCase: "loginUser", err: err }, "loginUser failed");
              throw err;
             }
 

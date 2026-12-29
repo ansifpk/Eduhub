@@ -1,11 +1,13 @@
 
 import { Consumer } from "kafkajs";
-import { Topics,KafkaConsumer,InstructorAprovedEvent } from "@eduhublearning/common";
+import { Topics,InstructorAprovedEvent } from "@eduhublearning/common";
 import { userModel } from "../../db/models/userModel";
+import { BaseKafkaConsumer } from "../baseConsumer";
+import { logger } from "../../../shared/logger";
 
 
 
-export class InstructorAprovedConsumer extends KafkaConsumer<InstructorAprovedEvent>{
+export class InstructorAprovedConsumer extends BaseKafkaConsumer<InstructorAprovedEvent['data']>{
     topic: Topics.instructorAproved = Topics.instructorAproved;
     groupId: string = "auth-instructor-aproved-group";
    
@@ -21,7 +23,7 @@ export class InstructorAprovedConsumer extends KafkaConsumer<InstructorAprovedEv
           
             
         } catch (error) {
-            console.error('Error processing message:', error);
+            logger.error({ topic: this.topic, groupId: this.groupId, err: error }, "kafka message handling failed");
             throw error;
         }
     }

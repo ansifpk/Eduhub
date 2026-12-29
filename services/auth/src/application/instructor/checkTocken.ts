@@ -1,5 +1,6 @@
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
 import { ICheckToken } from "../interfaces/instructor/useCases/ICheckToken";
+import { logger } from "../../shared/logger";
 
 export class CheckTocken implements ICheckToken {
     constructor(private readonly jwt:IJwt) {
@@ -17,7 +18,7 @@ export class CheckTocken implements ICheckToken {
           }
           
         } catch (error) {
-          console.error(error)
+          logger.error({ useCase: "checkTocken", err: error }, "checkTocken failed");
           throw error;
         }
     }

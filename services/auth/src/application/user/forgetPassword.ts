@@ -4,6 +4,7 @@ import { IOtpGenerator } from "../../domain/interfaces/serviceInterfaces/IOtpage
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { ISentEmail } from "../../domain/interfaces/serviceInterfaces/ISentEmail";
 import { IForgetPassword } from "../interfaces/user/useCases/IForgetPassword";
+import { logger } from "../../shared/logger";
 
 export class ForgetPassword implements IForgetPassword{
     constructor(
@@ -14,7 +15,7 @@ export class ForgetPassword implements IForgetPassword{
     ) {
         
     }
-    public async execute(input: {email:string}): Promise<any|void> {
+    public async execute(input: {email:string}): Promise<void> {
         try {
               let checkuser = await this._userRepository.findByEmail(input.email);
               if (!checkuser) {
@@ -24,10 +25,11 @@ export class ForgetPassword implements IForgetPassword{
               // OTP never logged — keep secrets out of stdout
               await this._otpRepository.createOtp(checkuser.email, otp);
               await this._sentEmail.sentEmailVerification(checkuser.email, otp);
-              return checkuser;
+              // resolves void on success; throws on unknown email — nothing
+              // about the user ever leaves the use case
             } catch (err) {
               
-              console.error(err);
+              logger.error({ useCase: "forgetPassword", err: err }, "forgetPassword failed");
               throw err;
             }
     }

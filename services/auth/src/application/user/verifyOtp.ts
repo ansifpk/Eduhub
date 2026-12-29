@@ -2,6 +2,7 @@ import { Iotp } from "../../domain/entities/otp";
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
 import { IVerifyOtp } from "../interfaces/user/useCases/IVerifyOtp";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
+import { logger } from "../../shared/logger";
 
 export class VerifyOtp implements IVerifyOtp {
     constructor(private readonly _otpRepository:IOtpRepository) {
@@ -22,7 +23,7 @@ export class VerifyOtp implements IVerifyOtp {
                throw new BadRequestError(ErrorMessages.INVALID_OTP);
              }
            } catch (err) {
-             console.error(err);
+             logger.error({ useCase: "verifyOtp", err: err }, "verifyOtp failed");
              throw err;
            }
     }

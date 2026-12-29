@@ -1,5 +1,6 @@
 import nodeMailer from "nodemailer";
 import { ISentEmail } from "../../domain/interfaces/serviceInterfaces/ISentEmail";
+import { logger } from "../../shared/logger";
 
 export class SentEmail implements ISentEmail {
   async sentEmailVerification(email: string, otp: string): Promise<any> {
@@ -22,7 +23,7 @@ export class SentEmail implements ISentEmail {
       const info = await transporter.sendMail(mailOptions);
       return info;
     } catch (error) {
-      console.error("Error sending email:", error);
+      logger.error({ to: email, err: error }, "sending email failed");
       throw error;
     } finally {
       transporter.close(); // ✅ This is the critical fix

@@ -6,6 +6,7 @@ import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRe
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";
+import { logger } from "../../shared/logger";
 
 export class GooogleLogin implements IGoogleLogin {
     constructor(
@@ -60,7 +61,7 @@ export class GooogleLogin implements IGoogleLogin {
         }
       }
     } catch (error) {
-      console.error(error);
+      logger.error({ useCase: "googleLogin", err: error }, "googleLogin failed");
 
      throw error
     }

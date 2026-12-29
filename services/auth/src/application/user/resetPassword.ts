@@ -1,15 +1,15 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
-import { Iuser } from "../../domain/entities/user";
 import { IResetPassword } from "../interfaces/user/useCases/IResetPassword";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
+import { logger } from "../../shared/logger";
 
 export class ResetPassword implements IResetPassword {
     constructor(
         private readonly _userRepository:IUserRepository,
         private readonly _encrypt:IHashPassword
     ) {}
-    public async execute(input: {userId:string,password:string,newPassword:string,conPassword:string}): Promise<Iuser|void> {
+    public async execute(input: {userId:string,password:string,newPassword:string,conPassword:string}): Promise<void> {
         try {
               const user = await this._userRepository.findById(input.userId);
               if (!user) {
@@ -36,11 +36,13 @@ export class ResetPassword implements IResetPassword {
                 input.userId,
                 Password
               );
-              if (updatedUser) {
-                return updatedUser;
+              if (!updatedUser) {
+                // never resolve "success" on a failed write — the old code
+                // returned undefined and the controller hung with no response
+                throw new BadRequestError(ErrorMessages.USER_NOT_FOUND);
               }
             } catch (err) {
-              console.error(err);
+              logger.error({ useCase: "resetPassword", err: err }, "resetPassword failed");
               throw err;
             }
     }

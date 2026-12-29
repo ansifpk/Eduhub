@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { ForbiddenError, StatusCodes } from "@eduhublearning/common";
 import { ICheckToken } from "../../../application/interfaces/instructor/useCases/ICheckToken";
+import { setAuthCookie } from "../../helpers/cookies";
 
 export class CheckTockenController implements IController {
   constructor(private readonly _useCase: ICheckToken) {}
@@ -18,20 +19,8 @@ export class CheckTockenController implements IController {
 
       const tockens = await this._useCase.execute({ tocken});
       if (tockens) {
-        res.cookie("accessInstructorToken", tockens.accessToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV !== "development",
-          sameSite: process.env.NODE_ENV !== "development" ? "none" : "strict",
-          path: "/",
-          maxAge: 15 * 60 * 1000,
-        });
-        res.cookie("refreshInstructorToken", tockens.refreshToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV !== "development",
-          sameSite: process.env.NODE_ENV !== "development" ? "none" : "strict",
-          path: "/",
-          maxAge: 30 * 24 * 60 * 60 * 1000,
-        });
+        setAuthCookie(res, "accessInstructorToken", tockens.accessToken, 15 * 60 * 1000);
+        setAuthCookie(res, "refreshInstructorToken", tockens.refreshToken, 30 * 24 * 60 * 60 * 1000);
         res.status(StatusCodes.OK).send({ success: true, tockens });
       }
     } catch (error) {

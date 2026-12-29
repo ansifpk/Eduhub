@@ -30,6 +30,10 @@ spec:
               value: "kafka:9092"
             - name: SOCKET_PATH
               value: "auth/socket.io"
+            # Redis backs the socket.io adapter (cross-replica presence) — the
+            # same instance the gateway uses for cluster-wide rate limiting
+            - name: REDIS_URL
+              value: "redis://redis:6379"
             - name: MONGO_URL
               valueFrom:
                 secretKeyRef:

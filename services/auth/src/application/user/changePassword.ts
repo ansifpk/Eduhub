@@ -1,9 +1,9 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
-import { Iuser } from "../../domain/entities/user";
 import { IChangePassword } from "../interfaces/user/useCases/IChangePassword";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
+import { logger } from "../../shared/logger";
 
 export class ChangePassword implements IChangePassword{
     constructor(
@@ -16,7 +16,7 @@ export class ChangePassword implements IChangePassword{
     public async execute(input: { email:string,
         password:string,
         confirmPassword:string}
-      ): Promise<Iuser|void> {
+      ): Promise<void> {
         try {
               const user = await this._userRepository.findByEmail(input.email);
               if (!user) {
@@ -42,11 +42,15 @@ export class ChangePassword implements IChangePassword{
               }
          
               const newPassword = await this._encrypt.createHash(input.password);
-              await this._userRepository.updatePassword(user._id!, newPassword);
+              const updated = await this._userRepository.updatePassword(user._id!, newPassword);
+              if (!updated) {
+                // a failed write must not resolve as success (old code
+                // returned the stale entity and the controller replied 204)
+                throw new BadRequestError(ErrorMessages.USER_NOT_FOUND);
+              }
               await this._otpRepository.deleteOtp(input.email);
-              return user;
             } catch (err) {
-             console.error(err);
+             logger.error({ useCase: "changePassword", err: err }, "changePassword failed");
              throw err;
             }
     }

@@ -1,11 +1,13 @@
 
 import { Consumer } from "kafkajs";
-import { Topics ,KafkaConsumer,UserProfileUpdatedEvent} from "@eduhublearning/common";
+import { Topics ,UserProfileUpdatedEvent} from "@eduhublearning/common";
 import { userModel } from "../../db/models/userModel";
+import { BaseKafkaConsumer } from "../baseConsumer";
+import { logger } from "../../../shared/logger";
 
 
 
-export class UserProfileUpdatedConsumer extends KafkaConsumer<UserProfileUpdatedEvent>{
+export class UserProfileUpdatedConsumer extends BaseKafkaConsumer<UserProfileUpdatedEvent['data']>{
     
     topic: Topics.profileUpdated = Topics.profileUpdated;
     groupId: string = "auth-profile-updated-group";
@@ -18,7 +20,7 @@ export class UserProfileUpdatedConsumer extends KafkaConsumer<UserProfileUpdated
        try {
          await userModel.findOneAndUpdate({_id:data._id},{$set:{name:data.name}},{new:true});
        } catch (error) {
-        console.error(error)
+        logger.error({ topic: this.topic, groupId: this.groupId, err: error }, "kafka message handling failed");
        }
     }
 }

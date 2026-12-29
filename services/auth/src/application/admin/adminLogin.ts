@@ -5,6 +5,7 @@ import { IAdminRepository } from "../../domain/interfaces/admin/repositories/IAd
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";
+import { logger } from "../../shared/logger";
 
 export class AdminLogin implements IAdminLogin{
   constructor(
@@ -40,7 +41,7 @@ export class AdminLogin implements IAdminLogin{
         throw new BadRequestError(ErrorMessages.INVALID_CREDENCIALS);
       }
     } catch (error) {
-      console.log(error);
+      logger.error({ useCase: "adminLogin", err: error }, "adminLogin failed");
       throw error;
     }
   }

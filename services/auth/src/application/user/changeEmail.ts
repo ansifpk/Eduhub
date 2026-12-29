@@ -5,11 +5,14 @@ import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRe
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { mapUserToChangeEmailDto } from "../mapers/user/mapUserToChangeEmailDto";
 import { IChangeEmailResponseDto } from "../dtos/user/ChangeEmailResponseDto";
+import { IEventPublisher } from "../../domain/interfaces/serviceInterfaces/IEventPublisher";
+import { logger } from "../../shared/logger";
 
 export class ChangeEmail implements IChangeEmail {
     constructor(
         private readonly _userRepository:IUserRepository,
-        private readonly _otpRepository:IOtpRepository
+        private readonly _otpRepository:IOtpRepository,
+        private readonly _eventPublisher:IEventPublisher,
     ) {
         
     }
@@ -35,10 +38,17 @@ export class ChangeEmail implements IChangeEmail {
               const user = await this._userRepository.changeEmail(input.userId, input.email);
               if (user) {
                 await this._otpRepository.deleteOtp(input.email);
+                // announce the change as part of the business transaction
+                // (this lived in the controller before — presentation must
+                // not publish events)
+                await this._eventPublisher.emailChanged({
+                  _id: user._id!,
+                  email: user.email
+                });
                 return mapUserToChangeEmailDto(user);
               }
             } catch (error) {
-              console.error(error);
+              logger.error({ useCase: "changeEmail", err: error }, "changeEmail failed");
               throw error;
             }
     }

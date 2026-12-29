@@ -5,6 +5,7 @@ import { ForbiddenError, NotAuthorizedError } from "@eduhublearning/common";
 import { Iuser } from "../../domain/entities/user";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { userRepository } from "../../infrastructure/di/DiContainer";
+import { logger } from "../../shared/logger";
 
 dotenv.config();
 
@@ -54,7 +55,7 @@ const authenticate = (
     }
     next();
   } catch (error) {
-    console.error(error);
+    logger.error({ err: error }, "authentication failed");
     next(error);
   }
 };

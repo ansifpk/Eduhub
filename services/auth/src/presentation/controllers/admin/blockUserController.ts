@@ -1,14 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import { StatusCodes } from "@eduhublearning/common";
-import { IEventPublisher } from "../../../domain/interfaces/serviceInterfaces/IEventPublisher";
 import { IController } from "../../../shared/IController";
 import { IBlockUser } from "../../../application/interfaces/admin/useCases/IBlockUser";
 
+// presentation only: no publisher here — announcing the block is part of the
+// business transaction and lives inside the BlockUser use case
 export class BlockUserController implements IController {
-  constructor(
-    private readonly _useCase: IBlockUser,
-    private readonly _eventPublisher: IEventPublisher,
-  ) {}
+  constructor(private readonly _useCase: IBlockUser) {}
   public async handle(
     req: Request,
     res: Response,
@@ -19,10 +17,6 @@ export class BlockUserController implements IController {
       const user = await this._useCase.execute({ userId });
 
       if (user) {
-        await this._eventPublisher.userBlocked({
-          _id: user._id!,
-          isBlock: user.isBlock!,
-        });
         res.status(StatusCodes.OK).send({ success: true, data: user });
       }
     } catch (error) {

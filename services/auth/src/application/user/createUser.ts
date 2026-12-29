@@ -8,6 +8,7 @@ import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRe
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
+import { logger } from "../../shared/logger";
 
 
 
@@ -62,7 +63,7 @@ export class CreateUser implements ICreateUser {
                 return { user: mapUserToLoginDto(user), tokens };
               }
             } catch (err) {
-              console.error(err);
+              logger.error({ useCase: "createUser", err: err }, "createUser failed");
               throw err;
             }
     }

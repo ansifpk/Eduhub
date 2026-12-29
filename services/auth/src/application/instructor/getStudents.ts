@@ -2,6 +2,7 @@ import { IGetStudents } from "../interfaces/instructor/useCases/IGetStudents";
 import { IInstructorRepository } from "../../domain/interfaces/instructor/repositories/IInstructorRepository";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";
+import { logger } from "../../shared/logger";
 
 export class GetStudents implements IGetStudents{
     
@@ -13,7 +14,7 @@ export class GetStudents implements IGetStudents{
           const usersDto = users?.map(user => mapUserToLoginDto(user));
           return usersDto;
         } catch (error) {
-            console.error(error);
+            logger.error({ useCase: "getStudents", err: error }, "getStudents failed");
             throw error;
         }
     }

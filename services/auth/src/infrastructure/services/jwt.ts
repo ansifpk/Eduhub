@@ -1,6 +1,7 @@
 
 import jwt from 'jsonwebtoken';
 import { IJwt, IToken } from '../../domain/interfaces/serviceInterfaces/IJwt';
+import { logger } from "../../shared/logger";
 interface payload {
      "id": string,
      "iat": number,
@@ -33,14 +34,6 @@ export class JWTtocken implements IJwt{
          })
           return {accessToken,refreshToken}
     }
-    async verifyAccessJwt(token: string): Promise<any> {
-        try{
-            const data = jwt.verify(token, process.env.JWT_ACCESS_KEY!)
-            return data
-           }catch(error:any){
-               console.log(error.message) 
-           }
-    }
     async verifyRefreshJwt(token: string): Promise<payload|void> {
         try{
             const data = jwt.verify(token, process.env.JWT_REFRESH_KEY!)
@@ -49,7 +42,7 @@ export class JWTtocken implements IJwt{
             }
          
            }catch(error){
-               console.log(error) 
+               logger.error({ err: error }, "refresh token verification failed");
            }
     }
     // Deliberately NOT swallowed: callers must be able to tell "invalid or
