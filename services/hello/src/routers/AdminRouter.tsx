@@ -1,5 +1,6 @@
 import React, { Suspense ,lazy} from "react"
 import type { IUser } from "@/@types/userType"
+import PageLoader from "@/components/PageLoader"
 import { SocketProvider } from "@/context/socketContext"
 const AdminCoupons = lazy(()=>import("@/pages/admin/AdminCoupons"))
 const AdminListCategory = lazy(()=> import("@/pages/admin/AdminListCategory"))
@@ -21,7 +22,7 @@ const AdminRouter = () => {
     const isAdmin = useSelector((state:IUser)=>state.isAdmin)
   return (
     <SocketProvider>
-    <Suspense fallback={<>loading....</>}>
+    <Suspense fallback={<PageLoader />}>
       <Routes>
           <Route path="/login" element={isAdmin?<AdminAside/>:<Login/>} />
           <Route path='/' element={isAdmin?<AdminAside/>:<Login/>} >

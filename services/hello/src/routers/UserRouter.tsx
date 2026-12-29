@@ -1,5 +1,6 @@
 import type { IUser } from "@/@types/userType";
 import Ex from "@/components/motions/ex";
+import PageLoader from "@/components/PageLoader";
 import React, { Suspense } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
@@ -38,7 +39,7 @@ const SubscriptionSuccess = React.lazy(
 const UserRouter = () => {
   const userId = useSelector((state: IUser) => state._id);
   return (
-    <Suspense fallback={<>loading....</>}>
+    <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/user/courses" element={<Courses />} />

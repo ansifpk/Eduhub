@@ -3,6 +3,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* bouncing "..." dots in the PageLoader Suspense fallback */
+@keyframes dot-bounce {
+  0%, 60%, 100% {
+    opacity: 0.2;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.animation-dot {
+  animation: dot-bounce 1.2s infinite;
+}
+
 @keyframes star-movement-bottom {
   0% {
     transform: translate(0%, 0%);

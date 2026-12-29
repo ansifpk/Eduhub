@@ -8,12 +8,13 @@ import { PersistGate } from "redux-persist/integration/react";
 import { persist, store } from "./redux/store.ts";
 import { SocketProvider } from "./context/socketContext.tsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import PageLoader from "./components/PageLoader";
 
 const App = lazy(() => import("./App.tsx"));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Suspense>
+    <Suspense fallback={<PageLoader />}>
       <BrowserRouter>
         <Toaster position="bottom-right" reverseOrder={false} />
         
