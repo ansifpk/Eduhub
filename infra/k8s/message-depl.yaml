@@ -31,7 +31,7 @@ spec:
             - name: DOMAIN
               value: "http://localhost:3004"
             - name: SOCKET_PATH
-              value: "auth/socket"
+              value: "auth/socket.io"
             - name: MONGO_URL
               valueFrom:
                 secretKeyRef:
@@ -71,8 +71,11 @@ spec:
             httpGet:
               path: /healthz/live
               port: 3003
-            periodSeconds: 2
-            failureThreshold: 30
+            # 60s (2×30) was too tight: boot = Mongo connect + ~10 Kafka
+            # consumer groups joined serially (~60-75s), and much longer
+            # during rebalance storms when several services restart at once.
+            periodSeconds: 3
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /healthz

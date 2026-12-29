@@ -2,7 +2,7 @@
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { IOtpGenerator } from "../../domain/interfaces/serviceInterfaces/IOtpagenerator";
 import { ISentEmail } from "../../domain/interfaces/serviceInterfaces/ISentEmail";
-import { ISendOtp } from "../../domain/interfaces/user/useCases/ISendOtp";
+import { ISendOtp } from "../interfaces/user/useCases/ISendOtp";
 
 export class SendOtp implements ISendOtp{
   constructor(
@@ -17,7 +17,7 @@ export class SendOtp implements ISendOtp{
     try {
       const data = await this._otpRepository.deleteOtp(input.email);
       const otp = await this._otpGenerate.createOtp();
-      console.log("new otp", otp, input.email);
+      // OTP never logged — keep secrets out of stdout
       await this._otpRepository.createOtp(input.email, otp);
       await this._sentEmail.sentEmailVerification(input.email, otp);
       return data;

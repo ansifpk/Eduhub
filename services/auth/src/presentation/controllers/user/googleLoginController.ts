@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { IGoogleLogin } from "../../../domain/interfaces/user/useCases/IGoogleLogin";
+import { IGoogleLogin } from "../../../application/interfaces/user/useCases/IGoogleLogin";
 
 export class GoogleLoginController implements IController {
     constructor(private readonly _useCase:IGoogleLogin) {

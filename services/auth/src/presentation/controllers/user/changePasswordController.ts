@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { IChangePassword } from "../../../domain/interfaces/user/useCases/IChangePassword";
+import { IChangePassword } from "../../../application/interfaces/user/useCases/IChangePassword";
 
 export class ChangePasswordConstroller implements IController {
     constructor(private readonly _useCase:IChangePassword) {

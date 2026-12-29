@@ -1,5 +1,5 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
-import { IBlockUser } from "../../domain/interfaces/admin/useCases/IBlockUser";
+import { IBlockUser } from "../interfaces/admin/useCases/IBlockUser";
 import { IAdminRepository } from "../../domain/interfaces/admin/repositories/IAdminRepository";
 import { mapUserToBlockUserDto } from "../mapers/admin/mapUserToBlockUserDto";
 import { IBlockUserResponseDto } from "../dtos/admin/BlockUserResponseDto";

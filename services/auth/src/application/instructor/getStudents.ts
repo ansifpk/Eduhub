@@ -1,4 +1,4 @@
-import { IGetStudents } from "../../domain/interfaces/instructor/useCases/IGetStudents";
+import { IGetStudents } from "../interfaces/instructor/useCases/IGetStudents";
 import { IInstructorRepository } from "../../domain/interfaces/instructor/repositories/IInstructorRepository";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";

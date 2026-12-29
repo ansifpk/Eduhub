@@ -1,6 +1,6 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
 import { Iuser } from "../../domain/entities/user";
-import { IResetPassword } from "../../domain/interfaces/user/useCases/IResetPassword";
+import { IResetPassword } from "../interfaces/user/useCases/IResetPassword";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
 

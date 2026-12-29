@@ -1,6 +1,6 @@
 import { BadRequestError } from "@eduhublearning/common";
 import { Iuser } from "../../domain/entities/user";
-import { IUserSignUp } from "../../domain/interfaces/user/useCases/IUserSignUp";
+import { IUserSignUp } from "../interfaces/user/useCases/IUserSignUp";
 import { IJwt } from "../../domain/interfaces/serviceInterfaces/IJwt";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
 import { IOtpGenerator } from "../../domain/interfaces/serviceInterfaces/IOtpagenerator";
@@ -43,7 +43,7 @@ export class UserSignUp implements IUserSignUp {
       input.user.password = hashPassword;
 
       const otp = await this.otpGenerate.createOtp();
-      console.log("reg otp", otp);
+      // OTP never logged — keep secrets out of stdout
 
       await this.otpRepository.createOtp(email,otp);
       await this.sentEmail.sentEmailVerification(email, otp);

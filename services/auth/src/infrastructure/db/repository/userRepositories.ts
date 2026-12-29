@@ -14,14 +14,18 @@ export class UserRepository extends BaseRepository<Iuser> implements IUserReposi
         return await super.updateById(userId,{password})
     }
     async findById(id: string): Promise<Iuser | null> {
-      return await this.findById(id);
+      // MUST be super: `this.findById` resolved to this override and blew the
+      // stack (RangeError) — broke changeEmail/resetPassword/verifyEmail.
+      return await super.findById(id);
     }
     async update(_id:string,name:string,email:string): Promise<Iuser|null> {
       return  await this.updateById(_id,{name:name,email:email})
     }
 
     async create(newUser: Iuser): Promise<Iuser> {
-         return  await this.create(newUser)
+         // MUST be super: `this.create` resolved to this override -> infinite
+         // recursion -> registration (createUser) and google signup crashed.
+         return await super.create(newUser)
     }
     async findByEmail(email: string): Promise<Iuser | null> {
         return await this.findOne({email})

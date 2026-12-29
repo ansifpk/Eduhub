@@ -1,4 +1,4 @@
-import { Iotp } from "../../../entities/otp";
+import { Iotp } from "../../../../domain/entities/otp";
 
 export interface IVerifyOtp {
     execute(input: {

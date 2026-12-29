@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { IAdminLogin } from "../../../domain/interfaces/admin/useCases/IAdminLogin";
+import { IAdminLogin } from "../../../application/interfaces/admin/useCases/IAdminLogin";
 
 export class AdminLoginController implements IController {
     constructor(private readonly _useCase:IAdminLogin) {

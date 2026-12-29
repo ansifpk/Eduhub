@@ -104,8 +104,11 @@ spec:
             httpGet:
               path: /healthz/live
               port: 3002
-            periodSeconds: 2
-            failureThreshold: 30
+            # 60s (2×30) was too tight: boot = Mongo connect + ~10 Kafka
+            # consumer groups joined serially (~60-75s), and much longer
+            # during rebalance storms when several services restart at once.
+            periodSeconds: 3
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /healthz

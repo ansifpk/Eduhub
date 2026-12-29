@@ -16,7 +16,7 @@ export class BaseRepository<T> {
         return await this.model.find(filter).sort(sort);
     }
     async findById(_id:string): Promise<T | null> {
-        return await this.model.findById({_id})
+        return await this.model.findById(_id)
     }
     async findOne(filter:object): Promise<T | null> {
         return await this.model.findOne(filter)

@@ -58,7 +58,11 @@ export class ApiServer {
             await new EmailChangedConsumer(consumer3).listen()
             httpServer.listen(port,()=>console.log(`auth service running at ${port}....!`));
         } catch (error) {
-            console.error(error);
+            // Fail fast: boot didn't complete (DB unreachable, Kafka down...).
+            // Exiting lets the kubelet restart us with clean state instead of
+            // leaving a process alive that never listens and only fails probes.
+            console.error("auth service failed to start:", error);
+            process.exit(1);
         }
     }
 }

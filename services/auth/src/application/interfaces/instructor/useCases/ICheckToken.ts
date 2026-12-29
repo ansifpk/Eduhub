@@ -1,4 +1,4 @@
-import { IToken } from "../../serviceInterfaces/IJwt";
+import { IToken } from "../../../../domain/interfaces/serviceInterfaces/IJwt";
 
 export interface ICheckToken {
     execute(input: {

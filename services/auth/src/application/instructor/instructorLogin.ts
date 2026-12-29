@@ -1,6 +1,6 @@
 import { BadRequestError, ErrorMessages, ForbiddenError } from "@eduhublearning/common";
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
-import { IInstructorLogin } from "../../domain/interfaces/instructor/useCases/IInstructorLogin";
+import { IInstructorLogin } from "../interfaces/instructor/useCases/IInstructorLogin";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
 import { IInstructorRepository } from "../../domain/interfaces/instructor/repositories/IInstructorRepository";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";

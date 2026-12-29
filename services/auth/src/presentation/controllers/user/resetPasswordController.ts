@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { IResetPassword } from "../../../domain/interfaces/user/useCases/IResetPassword";
+import { IResetPassword } from "../../../application/interfaces/user/useCases/IResetPassword";
 
 
 export class ResetPasswordController implements IController{

@@ -1,5 +1,5 @@
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
-import { ICheckToken } from "../../domain/interfaces/instructor/useCases/ICheckToken";
+import { ICheckToken } from "../interfaces/instructor/useCases/ICheckToken";
 
 export class CheckTocken implements ICheckToken {
     constructor(private readonly jwt:IJwt) {

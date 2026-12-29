@@ -1,6 +1,6 @@
 import { Iotp } from "../../domain/entities/otp";
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
-import { IVerifyOtp } from "../../domain/interfaces/user/useCases/IVerifyOtp";
+import { IVerifyOtp } from "../interfaces/user/useCases/IVerifyOtp";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 
 export class VerifyOtp implements IVerifyOtp {

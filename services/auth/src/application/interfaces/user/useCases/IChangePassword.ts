@@ -1,4 +1,4 @@
-import { Iuser } from "../../../entities/user";
+import { Iuser } from "../../../../domain/entities/user";
 
 export interface IChangePassword {
     execute(input: { email:string,

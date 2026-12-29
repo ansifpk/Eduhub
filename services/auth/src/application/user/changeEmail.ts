@@ -1,6 +1,6 @@
 import { Iuser } from "../../domain/entities/user";
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
-import { IChangeEmail } from "../../domain/interfaces/user/useCases/IChangeEmail";
+import { IChangeEmail } from "../interfaces/user/useCases/IChangeEmail";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { mapUserToChangeEmailDto } from "../mapers/user/mapUserToChangeEmailDto";

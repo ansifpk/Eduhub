@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { IVerifyOtp } from "../../../domain/interfaces/user/useCases/IVerifyOtp";
+import { IVerifyOtp } from "../../../application/interfaces/user/useCases/IVerifyOtp";
 
 export class VerifyOtpController implements IController {
   constructor(private readonly _useCase: IVerifyOtp) {}

@@ -1,4 +1,4 @@
-import { IBlockUserResponseDto } from "../../../../application/dtos/admin/BlockUserResponseDto";
+import { IBlockUserResponseDto } from "../../../dtos/admin/BlockUserResponseDto";
 
 
 export interface IBlockUser {

@@ -2,7 +2,7 @@ import { BadRequestError, ErrorMessages, ForbiddenError } from "@eduhublearning/
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
-import { ILoginUser } from "../../domain/interfaces/user/useCases/ILoginUser";
+import { ILoginUser } from "../interfaces/user/useCases/ILoginUser";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
 import { ILoginUserResponseDto } from "../dtos/user/LoginUserResponseDto ";
 

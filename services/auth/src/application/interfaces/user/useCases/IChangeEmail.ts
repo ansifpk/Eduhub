@@ -1,5 +1,5 @@
-import { IChangeEmailResponseDto } from "../../../../application/dtos/user/ChangeEmailResponseDto";
-import { Iuser } from "../../../entities/user";
+import { IChangeEmailResponseDto } from "../../../dtos/user/ChangeEmailResponseDto";
+import { Iuser } from "../../../../domain/entities/user";
 
 export interface IChangeEmail {
     execute(input: {

@@ -1,6 +1,6 @@
 import { IController } from "@eduhublearning/common";
 import { Request, Response, NextFunction } from "express";
-import { IUserSignUp } from "../../../domain/interfaces/user/useCases/IUserSignUp";
+import { IUserSignUp } from "../../../application/interfaces/user/useCases/IUserSignUp";
 
 export class RegisterController implements IController {
     constructor(private readonly _useCase:IUserSignUp) {

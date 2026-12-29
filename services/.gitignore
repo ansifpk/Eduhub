@@ -19,8 +19,12 @@ k8s/*secret*.yml
 *.log
 .DS_Store
 
-# TypeScript build output (all four services compile src/ -> dist/)
-services/auth-service/dist/
-services/user-service/dist/
-services/product-service/dist/
-services/gateway/dist/
+# TypeScript build output (each service compiles src/ -> dist/)
+api-gateway/dist/
+auth/dist/
+category/dist/
+courses/dist/
+hello/dist/
+message/dist/
+profile/dist/
+purchase/dist/

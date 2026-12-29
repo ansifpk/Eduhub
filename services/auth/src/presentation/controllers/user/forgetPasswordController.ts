@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { IForgetPassword } from "../../../domain/interfaces/user/useCases/IForgetPassword";
+import { IForgetPassword } from "../../../application/interfaces/user/useCases/IForgetPassword";
 
 export class ForgetPasswordController implements IController {
 

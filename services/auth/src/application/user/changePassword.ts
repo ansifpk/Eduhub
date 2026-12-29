@@ -1,6 +1,6 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
 import { Iuser } from "../../domain/entities/user";
-import { IChangePassword } from "../../domain/interfaces/user/useCases/IChangePassword";
+import { IChangePassword } from "../interfaces/user/useCases/IChangePassword";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";

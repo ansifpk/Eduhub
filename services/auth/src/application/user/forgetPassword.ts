@@ -3,7 +3,7 @@ import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRe
 import { IOtpGenerator } from "../../domain/interfaces/serviceInterfaces/IOtpagenerator";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
 import { ISentEmail } from "../../domain/interfaces/serviceInterfaces/ISentEmail";
-import { IForgetPassword } from "../../domain/interfaces/user/useCases/IForgetPassword";
+import { IForgetPassword } from "../interfaces/user/useCases/IForgetPassword";
 
 export class ForgetPassword implements IForgetPassword{
     constructor(
@@ -21,7 +21,7 @@ export class ForgetPassword implements IForgetPassword{
                 throw new BadRequestError(ErrorMessages.EMAIL_NOT_REGISTERED);
               }
               const otp = await this._otpGenerate.createOtp();
-              console.log("otp to change pass", otp);
+              // OTP never logged — keep secrets out of stdout
               await this._otpRepository.createOtp(checkuser.email, otp);
               await this._sentEmail.sentEmailVerification(checkuser.email, otp);
               return checkuser;

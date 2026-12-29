@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { IGetStudents } from "../../../domain/interfaces/instructor/useCases/IGetStudents";
+import { IGetStudents } from "../../../application/interfaces/instructor/useCases/IGetStudents";
 
 export class GetStudentsController implements IController {
   constructor(private readonly _useCase: IGetStudents) {}

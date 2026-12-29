@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { ForbiddenError, StatusCodes } from "@eduhublearning/common";
-import { ITokenCheck } from "../../../domain/interfaces/admin/useCases/ITokenCheck";
+import { ITokenCheck } from "../../../application/interfaces/admin/useCases/ITokenCheck";
 
 export class AdminTockenCheckController implements IController {
     constructor(private readonly _useCase:ITokenCheck) {

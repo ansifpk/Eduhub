@@ -1,6 +1,6 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
-import { ITokenCheck } from "../../domain/interfaces/user/useCases/ITokenCheck";
+import { ITokenCheck } from "../interfaces/user/useCases/ITokenCheck";
 
 export class TockenCheck implements ITokenCheck {
     constructor(private readonly _jwtToken:IJwt) {

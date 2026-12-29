@@ -1,8 +1,7 @@
-import { ForbiddenError, UserCreatedPublisher } from "@eduhublearning/common";
-import { Producer } from "kafkajs";
-import kafkaWrapper from "../../infrastructure/kafka/kafkaWrapper";
+import { ForbiddenError } from "@eduhublearning/common";
+import { IEventPublisher } from "../../domain/interfaces/serviceInterfaces/IEventPublisher";
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
-import { IGoogleLogin } from "../../domain/interfaces/user/useCases/IGoogleLogin";
+import { IGoogleLogin } from "../interfaces/user/useCases/IGoogleLogin";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";
@@ -13,6 +12,7 @@ export class GooogleLogin implements IGoogleLogin {
         private readonly _userRepository:IUserRepository,
         private readonly _encrypt:IHashPassword,
         private readonly _jwtToken:IJwt,
+        private readonly _eventPublisher:IEventPublisher,
     ) {
         
     }
@@ -30,9 +30,7 @@ export class GooogleLogin implements IGoogleLogin {
           password:input.password,
         });
         if (user) {
-          await new UserCreatedPublisher(
-            kafkaWrapper.producer as Producer
-          ).produce({
+          await this._eventPublisher.userCreated({
             _id: user._id! as string,
             name: user.name as string,
             email: user.email as string,

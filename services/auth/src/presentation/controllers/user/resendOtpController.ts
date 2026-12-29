@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { ISendOtp } from "../../../domain/interfaces/user/useCases/ISendOtp";
+import { ISendOtp } from "../../../application/interfaces/user/useCases/ISendOtp";
 
 
 export class ResendOtpController implements IController {

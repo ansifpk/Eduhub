@@ -1,6 +1,6 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
-import { IAdminLogin } from "../../domain/interfaces/admin/useCases/IAdminLogin";
+import { IAdminLogin } from "../interfaces/admin/useCases/IAdminLogin";
 import { IAdminRepository } from "../../domain/interfaces/admin/repositories/IAdminRepository";
 import { IHashPassword } from "../../domain/interfaces/serviceInterfaces/IHashPassword";
 import { mapUserToLoginDto } from "../mapers/user/mapUserToLoginDto";

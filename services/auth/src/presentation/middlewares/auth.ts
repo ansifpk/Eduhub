@@ -1,9 +1,10 @@
 import { NextFunction, Request, Response } from "express";
-import jwt from 'jsonwebtoken';
-import dotenv from 'dotenv';
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 import { ForbiddenError, NotAuthorizedError } from "@eduhublearning/common";
-import { userModel } from "../../infrastructure/db/models/userModel";
-
+import { Iuser } from "../../domain/entities/user";
+import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
+import { userRepository } from "../../infrastructure/di/DiContainer";
 
 dotenv.config();
 
@@ -12,107 +13,61 @@ interface User {
   iat: number
 }
 
-export const isAuth = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-
-    if (!req.cookies) {
-      throw new NotAuthorizedError()
-
-    }
-    if (!req.cookies.accessToken) {
-      throw new NotAuthorizedError()
-
-    }
-    const check = jwt.verify(req.cookies.accessToken, process.env.JWT_ACCESS_KEY!) as User;
-    if (!check) {
-      throw new NotAuthorizedError()
-    }
-    const user = await userModel.findById({ _id: check.id });
-    if (!user) {
-      throw new NotAuthorizedError()
-
-    }
-    if (user.isBlock) {
-      throw new ForbiddenError()
-
-    }
-
-    next();
-  } catch (error) {
-    console.error(error)
-    next(error)
-  }
+interface AuthOptions {
+  /** cookie that carries the JWT for this role */
+  cookie: string;
+  /** skip the isBlock gate (legacy admin behaviour: admins are not re-checked) */
+  allowBlocked?: boolean;
+  /** extra gate evaluated after the user is loaded */
+  require?: (user: Iuser) => boolean;
 }
 
-export const isAdmin = async (req: Request, res: Response, next: NextFunction) => {
-
+// Single implementation behind all three role middlewares:
+//   verify cookie -> load user through the IUserRepository port -> block gate
+//   -> optional role gate.
+// The old version was three ~30-line copies talking to userModel directly
+// (presentation -> infrastructure leak); adding a role now costs one line.
+const authenticate = (
+  repo: IUserRepository,
+  { cookie, allowBlocked = false, require }: AuthOptions
+) => async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    if (!req.cookies) {
-      throw new NotAuthorizedError()
-
-    }
-    if (!req.cookies.accessAdminToken) {
-      throw new NotAuthorizedError()
-
-    }
-    const check = jwt.verify(req.cookies.accessAdminToken, process.env.JWT_ACCESS_KEY!) as User;
-    if (!check) {
-      throw new NotAuthorizedError()
-
-    }
-    const user = await userModel.findById({ _id: check.id });
-    if (!user) {
-      throw new NotAuthorizedError()
-
-    }
-    if (user.isAdmin) {
-      next()
-    } else {
+    if (!req.cookies || !req.cookies[cookie]) {
       throw new NotAuthorizedError();
     }
-  } catch (error) {
-    console.error(error)
-    next(error)
-  }
-}
-
-export const isInstructor = async (req: Request, res: Response, next: NextFunction) => {
-
-  try {
-    if (!req.cookies) {
-      throw new NotAuthorizedError()
-
+    let check: User;
+    try {
+      check = jwt.verify(req.cookies[cookie], process.env.JWT_ACCESS_KEY!) as User;
+    } catch {
+      // invalid/expired token is an auth failure (401), not a server error
+      throw new NotAuthorizedError();
     }
-    if (!req.cookies.accessInstructorToken) {
-      throw new NotAuthorizedError()
-
-    }
-    const check = jwt.verify(req.cookies.accessInstructorToken, process.env.JWT_ACCESS_KEY!) as User;
-    if (!check) {
-      throw new NotAuthorizedError()
-
-    }
-    const user = await userModel.findById({ _id: check.id });
+    const user = await repo.findById(check.id);
     if (!user) {
-      throw new NotAuthorizedError()
-
+      throw new NotAuthorizedError();
     }
-    if (user.isBlock) {
-      throw new ForbiddenError()
-
+    if (!allowBlocked && user.isBlock) {
+      throw new ForbiddenError();
     }
-    if (user.isInstructor) {
-      next()
-    } else {
-      throw new NotAuthorizedError()
-
+    if (require && !require(user)) {
+      throw new NotAuthorizedError();
     }
+    next();
   } catch (error) {
-    console.error(error)
-    next(error)
+    console.error(error);
+    next(error);
   }
+};
 
+export const isAuth = authenticate(userRepository, { cookie: "accessToken" });
 
-}
+export const isAdmin = authenticate(userRepository, {
+  cookie: "accessAdminToken",
+  allowBlocked: true,
+  require: (user) => !!user.isAdmin,
+});
 
-
+export const isInstructor = authenticate(userRepository, {
+  cookie: "accessInstructorToken",
+  require: (user) => !!user.isInstructor,
+});

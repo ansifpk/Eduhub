@@ -52,13 +52,12 @@ export class JWTtocken implements IJwt{
                console.log(error) 
            }
     }
-    async verifyJwt(token: string): Promise<any|void> {
-        try{
-            const data = jwt.verify(token, process.env.JWT_VERIFICATION_KEY!)
-            return data
-           }catch(error:any){
-               console.log(error.message) 
-           }
+    // Deliberately NOT swallowed: callers must be able to tell "invalid or
+    // expired token" (jwt.JsonWebTokenError / TokenExpiredError) from success.
+    // The old version logged the error and returned undefined, which callers
+    // then dereferenced (TypeError -> 500 instead of 400/401).
+    async verifyJwt(token: string): Promise<any> {
+        return jwt.verify(token, process.env.JWT_VERIFICATION_KEY!);
     }
     
 }

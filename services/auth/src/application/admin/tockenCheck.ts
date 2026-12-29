@@ -1,5 +1,5 @@
 import { IJwt, IToken } from "../../domain/interfaces/serviceInterfaces/IJwt";
-import { ITokenCheck } from "../../domain/interfaces/admin/useCases/ITokenCheck";
+import { ITokenCheck } from "../interfaces/admin/useCases/ITokenCheck";
 
 export class AdminTockenCheck implements ITokenCheck {
    constructor(private readonly jwt:IJwt){}

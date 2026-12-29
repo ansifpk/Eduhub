@@ -1,5 +1,5 @@
 import { BadRequestError, ErrorMessages } from "@eduhublearning/common";
-import { IVerifyEmail } from "../../domain/interfaces/user/useCases/IVerifyEmail";
+import { IVerifyEmail } from "../interfaces/user/useCases/IVerifyEmail";
 import { IUserRepository } from "../../domain/interfaces/user/repository/IuserRepository";
 import { IOtpGenerator } from "../../domain/interfaces/serviceInterfaces/IOtpagenerator";
 import { IOtpRepository } from "../../domain/interfaces/IOtpRepository";
@@ -32,7 +32,7 @@ export class VerifyEmail implements IVerifyEmail {
               }
         
               const OTP = await this._otpGenerate.createOtp();
-              console.log("otp to change email", OTP);
+              // OTP never logged — keep secrets out of stdout
               await this._otpRepository.createOtp(input.email, OTP);
               await this._sentEmail.sentEmailVerification(input.email, OTP);
               return OTP;

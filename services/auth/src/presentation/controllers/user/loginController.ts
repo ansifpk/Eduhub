@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { IController } from "../../../shared/IController";
 import { StatusCodes } from "@eduhublearning/common";
-import { ILoginUser } from "../../../domain/interfaces/user/useCases/ILoginUser";
+import { ILoginUser } from "../../../application/interfaces/user/useCases/ILoginUser";
 
 
 

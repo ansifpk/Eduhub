@@ -42,6 +42,7 @@ import { AdminRepository } from "../db/repository/adminRepository";
 import { InstructorRepository } from "../db/repository/instructorRepository";
 import { OtpRepository } from "../db/repository/otpRepostory";
 import { UserRepository } from "../db/repository/userRepositories";
+import { KafkaEventPublisher } from "../kafka/eventPublisher";
 import { Encrypt } from "../services/hashPassword";
 import { JWTtocken } from "../services/jwt";
 import { OtpGenerator } from "../services/otpGenerator";
@@ -52,11 +53,13 @@ const otpRepository = new OtpRepository(otpModel)
 const encrypt = new Encrypt()
 const otpGenerator = new OtpGenerator()
 const sentEmail = new SentEmail()
+// the one Kafka event adapter — injected wherever something must be announced
+const eventPublisher = new KafkaEventPublisher()
 
 //* for users
 const userRepository = new UserRepository()
-const createUserUseCase = new CreateUser(userRepository,jwtTocken,otpRepository)
-const gooogleLogin = new GooogleLogin(userRepository,encrypt,jwtTocken)
+const createUserUseCase = new CreateUser(userRepository,jwtTocken,otpRepository,eventPublisher)
+const gooogleLogin = new GooogleLogin(userRepository,encrypt,jwtTocken,eventPublisher)
 const sendOtp = new SendOtp(otpRepository,otpGenerator,sentEmail)
 const loginUserUseCase = new LoginUser(userRepository,encrypt,jwtTocken)
 const forgetPasswordUseCase = new ForgetPassword(userRepository,otpGenerator,otpRepository,sentEmail)
@@ -77,7 +80,7 @@ const resetPasswordController = new ResetPasswordController(resetPasswordUseCase
 const verifyOtpController = new VerifyOtpController(verifyOtpUseCase)
 const changePasswordConstroller = new ChangePasswordConstroller(changePasswordUseCase)
 const verifyEmailConstroller = new VerifyEmailController(verifyEmailUseCase)
-const changeEmailConstroller = new ChangeEmailController(changeEmailUseCase)
+const changeEmailConstroller = new ChangeEmailController(changeEmailUseCase,eventPublisher)
 const tockenCheckConstroller = new TockenCheckController(tockenCheckUseCase)
 const userSignUpController = new RegisterController(userSignUpUseCase)
 const logOutController = new LogOutController()
@@ -99,7 +102,7 @@ const blockUserUseCase = new BlockUser(adminRepository)
 const adminTockenCheck = new AdminTockenCheck(jwtTocken)
 
 const adminLoginController = new AdminLoginController(adminLoginUseCase)
-const blockUserController = new BlockUserController(blockUserUseCase)
+const blockUserController = new BlockUserController(blockUserUseCase,eventPublisher)
 const tockenCheckController = new AdminTockenCheckController(adminTockenCheck)
 const adminLogoutController = new AdminLogoutController()
 
@@ -124,5 +127,8 @@ export {
     adminLoginController,
     blockUserController,
     tockenCheckController,
-    adminLogoutController
+    adminLogoutController,
+    // composition root also hands the user repository to the auth middlewares,
+    // which code against the IUserRepository port (no direct model access)
+    userRepository
 }

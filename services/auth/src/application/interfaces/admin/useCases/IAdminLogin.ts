@@ -1,5 +1,5 @@
-import { ILoginUserResponseDto } from "../../../../application/dtos/user/LoginUserResponseDto ";
-import { IToken } from "../../serviceInterfaces/IJwt";
+import { ILoginUserResponseDto } from "../../../dtos/user/LoginUserResponseDto ";
+import { IToken } from "../../../../domain/interfaces/serviceInterfaces/IJwt";
 
 export interface IAdminLogin {
     execute(input: {

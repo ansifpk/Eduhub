@@ -1,12 +1,14 @@
 import { Request, Response, NextFunction } from "express";
-import { EmailChangedPublisher, StatusCodes } from "@eduhublearning/common";
-import { Producer } from "kafkajs";
-import kafkaWrapper from "../../../infrastructure/kafka/kafkaWrapper";
+import { StatusCodes } from "@eduhublearning/common";
+import { IEventPublisher } from "../../../domain/interfaces/serviceInterfaces/IEventPublisher";
 import { IController } from "../../../shared/IController";
-import { IChangeEmail } from "../../../domain/interfaces/user/useCases/IChangeEmail";
+import { IChangeEmail } from "../../../application/interfaces/user/useCases/IChangeEmail";
 
 export class ChangeEmailController implements IController {
-  constructor(private readonly _useCase: IChangeEmail) {
+  constructor(
+    private readonly _useCase: IChangeEmail,
+    private readonly _eventPublisher: IEventPublisher,
+  ) {
 
   }
   public async handle(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -15,7 +17,7 @@ export class ChangeEmailController implements IController {
       const { email, otp } = req.body
       const user = await this._useCase.execute({ userId, email, otp })
       if (user) {
-        await new EmailChangedPublisher(kafkaWrapper.producer as Producer).produce({
+        await this._eventPublisher.emailChanged({
           _id: user._id!,
           email: user.email
         })
