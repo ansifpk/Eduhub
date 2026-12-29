@@ -1,31 +1,108 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: message-depl
-spec: 
-  replicas: 1
+  name: message-service
+  namespace: eduhub
+  labels:
+    app: message-service
+spec:
+  replicas: 2
   selector:
     matchLabels:
-      app: message
+      app: message-service
   template:
     metadata:
       labels:
-        app: message
+        app: message-service
     spec:
       containers:
-        - name: message
-          image: pkansif/eduhub-message:latest
-          imagePullPolicy: Always
+        - name: message-service
+          image: eduhub/message-service:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3003
+          env:
+            - name: PORT
+              value: "3003"
+            - name: ORGINS
+              value: '[ "http://localhost:3004", "http://localhost" ]'
+            - name: KAFKA_BROKER
+              value: "kafka:9092"
+            - name: DOMAIN
+              value: "http://localhost:3004"
+            - name: SOCKET_PATH
+              value: "auth/socket"
+            - name: MONGO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: mongo-url-message
+            - name: JWT_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-access-key
+            - name: JWT_ACCESSKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-access-key
+            - name: JWT_REFRESH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-refresh-key
+            - name: JWT_REFRESHKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-refresh-key
+            - name: JWT_VERIFICATION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-verification-key
+            - name: JWT_VERIFICATIONKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-verification-key
+          startupProbe:
+            httpGet:
+              path: /healthz/live
+              port: 3003
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3003
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: 3003
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: message-srv
-spec: 
+  name: message-service
+  namespace: eduhub
+spec:
+  type: ClusterIP
   selector:
-    app: message
+    app: message-service
   ports:
-    - name: message
-      protocol: TCP
-      port: 3006
-      targetPort: 3006
+    - name: http
+      port: 3003
+      targetPort: 3003

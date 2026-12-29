@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# secrets — never commit real connection strings / tokens
+.env
+.env.*
+*.p12
+*.pfx
+*.pem
+*.key
+!.env.example
+
+# Kubernetes secret manifests
+k8s/01-secret.yaml
+k8s/*secret*.yaml
+k8s/*secret*.yml
+
+# logs and OS noise
+*.log
+.DS_Store
+
+# TypeScript build output (all four services compile src/ -> dist/)
+services/auth-service/dist/
+services/user-service/dist/
+services/product-service/dist/
+services/gateway/dist/

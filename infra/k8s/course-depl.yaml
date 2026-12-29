@@ -1,31 +1,141 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: course-depl
-spec: 
-  replicas: 1
+  name: course-service
+  namespace: eduhub
+  labels:
+    app: course-service
+spec:
+  replicas: 2
   selector:
     matchLabels:
-      app: course
+      app: course-service
   template:
     metadata:
       labels:
-        app: course
+        app: course-service
     spec:
       containers:
-        - name: course
-          image: pkansif/eduhub-course:latest
-          imagePullPolicy: Always
+        - name: course-service
+          image: eduhub/course-service:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3002
+          env:
+            - name: PORT
+              value: "3002"
+            - name: ORGINS
+              value: '[ "http://localhost:3003", "http://localhost" ]'
+            - name: KAFKA_BROKER
+              value: "kafka:9092"
+            - name: SUCCESS_URL
+              value: "http://localhost:3003/user/success"
+            - name: CANCEL_URL
+              value: "http://localhost:3003/user/faile"
+            - name: CLOUD_NAME
+              value: "dbkyg0ds3"
+            - name: BUCKET_NAME
+              value: "eduhub-project-bucket"
+            - name: BUCKET_REGION
+              value: "test_region"
+            - name: MONGO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: mongo-url-course
+            - name: JWT_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-access-key
+            - name: JWT_ACCESSKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-access-key
+            - name: JWT_REFRESH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-refresh-key
+            - name: JWT_REFRESHKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-refresh-key
+            - name: JWT_VERIFICATION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-verification-key
+            - name: JWT_VERIFICATIONKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-verification-key
+            - name: CLOUD_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: cloud-key
+            - name: CLOUD_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: cloud-secret
+            - name: STRIPE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: stripe-secret
+            # BUCKET_* placeholders live in the secret — s3bucket.ts throws at
+            # startup without them. Replace with real AWS credentials there.
+            - name: BUCKET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: bucket-access-key
+            - name: BUCKET_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: bucket-secret-key
+          startupProbe:
+            httpGet:
+              path: /healthz/live
+              port: 3002
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3002
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: 3002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: course-srv
-spec: 
+  name: course-service
+  namespace: eduhub
+spec:
+  type: ClusterIP
   selector:
-    app: course
+    app: course-service
   ports:
-    - name: course
-      protocol: TCP
+    - name: http
       port: 3002
       targetPort: 3002

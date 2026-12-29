@@ -1,0 +1,8 @@
+# Kept out of every image build (repo-root build context)
+**/node_modules
+**/.env
+**/.git
+**/*.pem
+**/*.key
+k8s
+README.md

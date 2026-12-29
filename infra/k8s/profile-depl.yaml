@@ -1,31 +1,116 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: profile-depl
-spec: 
-  replicas: 1
+  name: profile-service
+  namespace: eduhub
+  labels:
+    app: profile-service
+spec:
+  replicas: 2
   selector:
     matchLabels:
-      app: profile
+      app: profile-service
   template:
     metadata:
       labels:
-        app: profile
+        app: profile-service
     spec:
       containers:
-        - name: profile
-          image: pkansif/eduhub-profile:latest
-          imagePullPolicy: Always
+        - name: profile-service
+          image: eduhub/profile-service:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3004
+          env:
+            - name: PORT
+              value: "3004"
+            - name: ORGINS
+              value: '[ "http://localhost:3005", "http://localhost" ]'
+            - name: KAFKA_BROKER
+              value: "kafka:9092"
+            - name: CLOUD_NAME
+              value: "dbkyg0ds3"
+            - name: MONGO_URL
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: mongo-url-profile
+            - name: JWT_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-access-key
+            - name: JWT_ACCESSKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-access-key
+            - name: JWT_REFRESH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-refresh-key
+            - name: JWT_REFRESHKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-refresh-key
+            - name: JWT_VERIFICATION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-verification-key
+            - name: JWT_VERIFICATIONKEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: jwt-verification-key
+            - name: CLOUD_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: cloud-key
+            - name: CLOUD_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: login-secrets
+                  key: cloud-secret
+          startupProbe:
+            httpGet:
+              path: /healthz/live
+              port: 3004
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3004
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: 3004
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: profile-srv
-spec: 
+  name: profile-service
+  namespace: eduhub
+spec:
+  type: ClusterIP
   selector:
-    app: profile
+    app: profile-service
   ports:
-    - name: profile
-      protocol: TCP
+    - name: http
       port: 3004
       targetPort: 3004
