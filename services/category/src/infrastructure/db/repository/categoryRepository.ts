@@ -18,7 +18,7 @@ export class CategoryRepository implements ICategoryRepository{
     }
     async list(category: ICategory): Promise<any> {
       try {
-          const catego = await this.categoryModels.updateOne({_id:category._id},{$set:{isListed:!category.isListed}},{ new: true })
+          const catego = await this.categoryModels.updateOne({_id:category._id},{$set:{isListed:!category.isListed}})
           if(catego.acknowledged){
             return catego.acknowledged
           } 

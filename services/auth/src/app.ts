@@ -7,7 +7,7 @@ import { errorHandler, NotFoundError } from "@eduhublearning/common";
 import { userRouter } from "./presentation/routers/userRouter";
 import { instructorRouter } from "./presentation/routers/instructorRouter";
 import {createServer} from 'http';
-import client from 'prom-client';
+import client from '@prometheus-io/client';
 import dotenv from 'dotenv';
 dotenv.config();
 

@@ -25,7 +25,7 @@ spec:
             - name: PORT
               value: "3001"
             - name: ORGINS
-              value: '[ "http://localhost:3001", "http://localhost" ]'
+              value: '[ "http://localhost:3001", "http://localhost", "http://localhost:5173" ]'
             - name: MONGO_URL
               valueFrom:
                 secretKeyRef:

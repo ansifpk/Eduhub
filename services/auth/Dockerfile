@@ -1,5 +1,7 @@
 
-FROM node:20-alpine AS build
+# node:24 required: @prometheus-io/client engines = ^22 || ^24 || >=26
+# (node:20 went EOL in April 2026)
+FROM node:24-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -10,7 +12,7 @@ COPY src ./src
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 # --- runtime stage: compiled JS only ---------------------------------------
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 
 COPY package.json package-lock.json ./

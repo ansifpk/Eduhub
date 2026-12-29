@@ -25,7 +25,7 @@ spec:
             - name: PORT
               value: "3003"
             - name: ORGINS
-              value: '[ "http://localhost:3004", "http://localhost" ]'
+              value: '[ "http://localhost:3004", "http://localhost", "http://localhost:5173" ]'
             - name: KAFKA_BROKER
               value: "kafka:9092"
             - name: DOMAIN

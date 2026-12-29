@@ -27,7 +27,7 @@ spec:
             # Must be a JSON array: purchase/src/app.ts does JSON.parse(ORGINS)
             # at startup and a bare URL would crash the pod.
             - name: ORGINS
-              value: '[ "http://localhost:3005", "http://localhost" ]'
+              value: '[ "http://localhost:3005", "http://localhost", "http://localhost:5173" ]'
             - name: KAFKA_BROKER
               value: "kafka:9092"
             - name: SUCCESS_URL
