@@ -37,7 +37,7 @@ export const SocketProvider: React.FC<{children: React.ReactNode}> = ({children}
                 newSocket.disconnect();
             }
         }
-    },[userId]);
+    },[userId,socket]);
     
     return (
         <SocketContext.Provider value={socket} >{children}</SocketContext.Provider>
