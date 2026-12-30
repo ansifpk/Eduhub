@@ -31,7 +31,7 @@ spec:
             - name: DOMAIN
               value: "http://localhost:3004"
             - name: SOCKET_PATH
-              value: "/message/socket.io"
+              value: "auth/socket.io"
             - name: MONGO_URL
               valueFrom:
                 secretKeyRef:
