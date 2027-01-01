@@ -15,7 +15,8 @@ import {
 import FilterHeader from "../../components/user/FilterHeader";
 import Footer from "../../components/user/Footer";
 import Header from "../../components/user/Header";
-import { BookOpenIcon } from "lucide-react";
+import { BookOpenIcon, UsersIcon } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "../../components/ui/avatar";
 import useRequest from "@/hooks/useRequest";
 import userRoutes from "@/service/endPoints/userEndPoints";
 import React, { useCallback, useEffect, useState } from "react";
@@ -94,7 +95,17 @@ const Courses = () => {
     <>
       <Header />
       <FilterHeader handleCourse={handleCourse} handlePage={handlePage} page={page} />
-      <div className="mx-auto w-full max-w-7xl px-4">
+      <div className="mx-auto w-full max-w-6xl px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b py-5">
+          <h2 className="text-xl font-bold text-foreground">All courses</h2>
+          {totalPage > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Page{" "}
+              <span className="font-semibold text-foreground">{page}</span> of{" "}
+              <span className="font-semibold text-foreground">{totalPage}</span>
+            </p>
+          )}
+        </div>
         {courses?.length > 0 ? (
           <>
             <div className="my-6">
@@ -102,7 +113,7 @@ const Courses = () => {
                 initial="hidden"
                 animate="visible"
                 variants={staggerContainer}
-                className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               >
                 {courses.map((course) => (
                   <motion.div
@@ -111,37 +122,65 @@ const Courses = () => {
                     className="group flex w-full flex-col overflow-hidden rounded-xl border bg-card shadow-md transition-shadow hover:shadow-xl"
                     key={course._id}
                   >
-                    <div className="m-2 overflow-hidden rounded-lg border">
+                    <div className="relative overflow-hidden">
                       <img
                         src={course.image.image_url}
                         alt={course.title}
-                        className="h-[150px] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                        className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
+                      <span className="absolute left-2 top-2 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                        {course.level}
+                      </span>
+                      <span className="absolute right-2 top-2 max-w-[9rem] truncate rounded-full bg-teal-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                        {course.category}
+                      </span>
                     </div>
-                    <div className="flex flex-1 flex-col space-y-2 p-3 text-sm">
-                      <h6 className="line-clamp-2 font-medium leading-tight">
+                    <div className="flex flex-1 flex-col gap-2.5 p-4 text-sm">
+                      <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
                         {course.title}
-                      </h6>
-                      <p className="text-xs text-muted-foreground">
-                        Created: {course.instructorId.name} <br />
-                        Category: {course.category} <br />
-                        Topic: {course.subCategory} <br />
-                        Price: {course.price}
-                      </p>
-                      <div className="mt-auto space-y-1">
+                      </h3>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Avatar className="h-5 w-5">
+                          <AvatarImage
+                            src={course.instructorId?.avatar?.avatar_url}
+                            alt={course.instructorId?.name}
+                          />
+                          <AvatarFallback className="text-[9px]">
+                            <i className="bi bi-person"></i>
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="line-clamp-1">
+                          {course.instructorId.name}
+                        </span>
+                      </div>
+                      <div className="mt-auto flex items-center justify-between text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <UsersIcon
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          {course.students.length} students
+                        </span>
+                        <span className="text-base font-extrabold text-teal-600 dark:text-teal-400">
+                          {course.price}/-
+                        </span>
+                      </div>
+                      <div className="space-y-2">
                         <Button
                           type="button"
+                          variant="outline"
                           onClick={() =>
                             navigate(`/user/courseDetailes/${course._id}`)
                           }
-                          className="w-full cursor-pointer bg-teal-500 text-sm text-white transition-colors hover:bg-teal-600"
+                          className="w-full cursor-pointer border-teal-600 font-semibold text-teal-700 transition-colors hover:bg-teal-50 hover:text-teal-800 dark:border-teal-700 dark:text-teal-400 dark:hover:bg-teal-950"
                         >
                           View Details
                         </Button>
                         <Button
                           type="button"
                           onClick={() => course.students.some((student) => student._id == userId) || plans.some((sub) => sub.subscriptionId.instructorId._id == course.instructorId._id) ? navigate(`/user/playCourse/${course._id}`) : cart?.courses.some((cour) => cour._id == course._id) ? navigate('/user/cart') : handleCart(course._id)}
-                          className="w-full cursor-pointer bg-teal-500 text-sm text-white transition-colors hover:bg-teal-600"
+                          className="w-full cursor-pointer bg-teal-600 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                         >
                           {course.students.some((student) => student._id == userId) || plans.some((sub) => sub.subscriptionId.instructorId._id == course.instructorId._id) ? "Go To Class" : cart?.courses.some((cour) => cour._id == course._id) ? "Go To Cart" : "Add To Cart"}
                         </Button>
@@ -172,40 +211,40 @@ const Courses = () => {
         )}
       </div>
 
-      {/* pagination */}
-
-      <Pagination className="my-6">
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious
-              className={page > 1 ? "cursor-pointer" : "pointer-events-none opacity-50"}
-              onClick={() => setPage((prev) => (prev > 1 ? prev - 1 : prev))}
-            />
-          </PaginationItem>
-          {Array.from({ length: totalPage }).map((_, i) => (
-            <PaginationItem key={i}>
-              <PaginationLink
-                className={
-                  page == i + 1
-                    ? "cursor-pointer rounded-md bg-teal-500 text-white transition-colors hover:bg-teal-600 hover:text-white"
-                    : "cursor-pointer transition-colors"
-                }
-                onClick={() => setPage(i + 1)}
-              >
-                {i + 1}
-              </PaginationLink>
+      {totalPage > 1 && (
+        <Pagination className="my-6">
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                className={page > 1 ? "cursor-pointer" : "pointer-events-none opacity-50"}
+                onClick={() => setPage((prev) => (prev > 1 ? prev - 1 : prev))}
+              />
             </PaginationItem>
-          ))}
-          <PaginationItem>
-            <PaginationNext
-              className={page < totalPage ? "cursor-pointer" : "pointer-events-none opacity-50"}
-              onClick={() =>
-                setPage((prev) => (prev < totalPage ? prev + 1 : prev))
-              }
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
+            {Array.from({ length: totalPage }).map((_, i) => (
+              <PaginationItem key={i}>
+                <PaginationLink
+                  className={
+                    page == i + 1
+                      ? "cursor-pointer rounded-md bg-teal-600 text-white transition-colors hover:bg-teal-700 hover:text-white"
+                      : "cursor-pointer transition-colors"
+                  }
+                  onClick={() => setPage(i + 1)}
+                >
+                  {i + 1}
+                </PaginationLink>
+              </PaginationItem>
+            ))}
+            <PaginationItem>
+              <PaginationNext
+                className={page < totalPage ? "cursor-pointer" : "pointer-events-none opacity-50"}
+                onClick={() =>
+                  setPage((prev) => (prev < totalPage ? prev + 1 : prev))
+                }
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
 
       <Footer />
     </>

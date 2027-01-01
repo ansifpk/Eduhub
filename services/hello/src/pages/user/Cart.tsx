@@ -83,12 +83,14 @@ const Cart = () => {
         header: "Action",
         cell: ({ row }: any) => {
           return (
-            <div
-              className="cursor-pointer"
+            <button
+              type="button"
+              aria-label="Remove item"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-input bg-background text-muted-foreground transition-colors hover:border-destructive hover:bg-destructive hover:text-white"
               onClick={() => handleCart(row.original._id)}
             >
-              X
-            </div>
+              <i className="bi bi-x-lg text-xs"></i>
+            </button>
           );
         },
       },
@@ -201,45 +203,61 @@ const Cart = () => {
   }, [err]);
 
   return (
-    <div>
+    <div className="min-h-screen bg-background">
       <Header />
       {!cart || cart?.courses?.length == 0 ? (
-        <div className="h-[75vh] flex justify-center items-center gap-5 ">
-          <strong>No Item in Your Cart</strong>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="flex h-[75vh] flex-col items-center justify-center gap-4 px-4 text-center"
+        >
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+            <i className="bi bi-cart-x text-4xl text-muted-foreground"></i>
+          </div>
+          <h2 className="text-2xl font-bold">No items in your cart</h2>
+          <p className="text-sm text-muted-foreground">
+            Browse the catalog and add something you love.
+          </p>
           <button
             onClick={() => navigate("/user/courses")}
-            className="text-indigo-700 cursor-pointer underline font-bold"
+            className="mt-2 cursor-pointer rounded-lg bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
           >
             Go to course page
           </button>
-        </div>
+        </motion.div>
       ) : (
-        <div>
-          <div className="md:flex md:w-[70%]  w-full gap-5 mx-auto mt-5 justify-center-safe">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:flex-row md:items-start">
         
-            {/* iteam area  */}
+            {/* items area  */}
             <div className="w-full">
-              <div className="flex items-center py-4">
-                <Input
-                  type="search"
-                  placeholder="Search product..."
-                  value={
-                    (table.getColumn("title")?.getFilterValue() as string) ?? ""
-                  }
-                  onChange={(event) =>
-                    table.getColumn("title")?.setFilterValue(event.target.value)
-                  }
-                  className="max-w-sm"
-                />
+              <div className="flex items-center gap-3 py-4">
+                <div className="relative w-full max-w-md">
+                  <i className="bi bi-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"></i>
+                  <Input
+                    type="search"
+                    placeholder="Search courses..."
+                    value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
+                    onChange={(event) =>
+                      table.getColumn("title")?.setFilterValue(event.target.value)
+                    }
+                    className="rounded-lg pl-9"
+                  />
+                </div>
               </div>
-              <div className="overflow-hidden rounded-md border">
+              <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                 <Table className="w-full">
                   <TableHeader>
                     {table.getHeaderGroups().map((headerGroup) => (
                       <TableRow key={headerGroup.id}>
                         {headerGroup.headers.map((header) => {
                           return (
-                            <TableHead key={header.id}>
+                            <TableHead key={header.id} className="h-11 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                               {header.isPlaceholder
                                 ? null
                                 : flexRender(
@@ -297,9 +315,10 @@ const Cart = () => {
                             <motion.button
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
-                              className="bg-teal-500 hover:bg-teal-300 cursor-pointer text-white px-6 py-2 rounded-lg"
+                              onClick={() => navigate("/user/courses")}
+                              className="cursor-pointer rounded-lg bg-teal-600 px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                             >
-                              Go to Products
+                              Go to course page
                             </motion.button>
                           </motion.div>
                         </TableCell>
@@ -332,49 +351,43 @@ const Cart = () => {
 
             {/* price area  */}
 
-            <Card className="w-full max-w-xs rounded border-dashed mx-auto">
-              <CardHeader>
-                <CardTitle>Cart Total</CardTitle>
-                <CardDescription>
-                  <Separator className="my-5" />
-                </CardDescription>
+            <Card className="mx-auto w-full max-w-sm rounded-2xl border bg-card shadow-sm md:mx-0 md:sticky md:top-24">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xl font-bold">Cart Total</CardTitle>
+                <CardDescription>Review your order before checkout.</CardDescription>
+                <Separator className="mt-4" />
               </CardHeader>
               <CardContent>
                 <form>
-                  <div className="flex flex-col gap-6">
-                    <div className="flex w-full justify-between">
-                      <span className="font-semibold">Discount :</span>
-                      <span>{discount}</span>
+                  <div className="flex flex-col gap-4">
+                    <div className="flex w-full items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Discount</span>
+                      <span className="font-semibold">{discount}</span>
                     </div>
-                    <div>
-                      <Separator />
+                    <Separator />
+                    <div className="flex w-full items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Sub Total</span>
+                      <span className="font-semibold">{cartTotal}</span>
                     </div>
-                    <div className="flex w-full justify-between">
-                      <span className="font-semibold">Sub Total : </span>
-                      <span>{cartTotal}</span>
-                    </div>
-                    <div>
-                      <Separator />
-                    </div>
-                    <div className="flex w-full justify-between">
+                    <Separator />
+                    <div className="flex w-full items-center justify-between">
                       <span className="font-semibold">Total</span>
-                      <span>{cartTotal - discount}</span>
+                      <span className="text-lg font-bold text-teal-600">{cartTotal - discount}</span>
                     </div>
-                    <div>
-                      <Separator />
-                    </div>
-                    <div className="flex text-center items-center-safe justify-center-safe gap-2">
+                    <Separator />
+                    <div className="flex items-center gap-2">
                       <Input
                         id="Coupon"
                         type="text"
-                        placeholder="Enter Coupon code"
+                        placeholder="Enter coupon code"
                         required
+                        className="rounded-lg"
                       />
                       <Button
                         onClick={() =>
                           discount ? deleteCoupon() : applyCoupon()
                         }
-                        className="bg-teal-500 font-semibold w-[25%] hover:bg-teal-300 rounded cursor-pointer  text-white transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-100"
+                        className="shrink-0 rounded-lg bg-teal-600 px-4 font-semibold text-white transition-colors hover:bg-teal-700"
                       >
                         {discount ? "Remove" : "Apply"}
                       </Button>
@@ -385,14 +398,14 @@ const Cart = () => {
               <CardFooter className="flex-col gap-2">
                 <button
                   onClick={handleOrder}
-                  className="w-full font-semibold bg-teal-500 text-white p-2 text-sm rounded hover:bg-teal-300 cursor-pointer transition delay-150 duration-300 ease-in-out hover:-translate-y-1 hover:scale-100"
+                  className="w-full cursor-pointer rounded-lg bg-teal-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                 >
                   Proceed to checkout
                 </button>
               </CardFooter>
             </Card>
           </div>
-        </div>
+        </motion.div>
       )}
 
       <Footer />

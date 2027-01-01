@@ -49,6 +49,7 @@ import {
 } from "@/util/schemas/reportScheema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import moment from "moment";
+import { motion } from "motion/react";
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -249,19 +250,21 @@ const PlayCourse = () => {
   return (
     <div>
       <Header />
-      <main className="w-full flex md:flex-row flex-col justify-center  gap-10    py-8">
-        <div className="bg-white md:w-[650px] w-full">
-          <div className="flex items-center space-x-2 m-3">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 md:flex-row md:justify-center">
+        <div className="w-full min-w-0 md:w-[650px]">
+          <div className="flex items-center gap-3 px-3 pt-3">
             <button
-              className="bg-teal-500 px-2 py-1 rounded transition-all hover:scale-110 cursor-pointer hover:bg-teal-300 "
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-input bg-background transition-colors hover:bg-accent"
               onClick={() => navigate(-1)}
             >
-              <i className="bi bi-arrow-left text-white"></i>
+              <i className="bi bi-arrow-left"></i>
             </button>
-            <div className="flex items-center justify-between bg-white border border-teal-400 rounded w-full ">
-              <div className="p-3">
-                <h6 className="text-s">{course?.title}</h6>
-                <p className="font-medium text-xs text-muted-foreground">
+            <div className="flex w-full items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2 shadow-sm">
+              <div className="min-w-0">
+                <h3 className="line-clamp-1 text-sm font-semibold">
+                  {course?.title}
+                </h3>
+                <p className="text-xs text-muted-foreground">
                   {course?.sections.sections.length} contents
                 </p>
               </div>
@@ -280,7 +283,7 @@ const PlayCourse = () => {
                   <DialogTrigger asChild>
                     <button
                       onClick={() => setReportAlertOpen(true)}
-                      className="bg-red-500 px-2 py-1 transition-all hover:scale-110 rounded text-white font-semibold cursor-pointer mr-5"
+                      className="mr-5 cursor-pointer rounded-md border border-destructive/40 bg-background px-3 py-1.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive hover:text-white"
                     >
                       Report
                     </button>
@@ -289,16 +292,16 @@ const PlayCourse = () => {
 
                 <DialogContent className="sm:max-w-[425px]">
                   <AlertDialogHeader>
-                    <DialogTitle>Repot</DialogTitle>
+                    <DialogTitle>Report</DialogTitle>
                     <DialogDescription>
                       Your reporting the video {lecture?.title}. of course{" "}
                       {course?.title}
                     </DialogDescription>
                   </AlertDialogHeader>
                   <textarea
-                    className="border border-teal-500 rounded h-30 p-2"
+                    className="h-30 w-full rounded-lg border border-input bg-background p-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
                     {...registerReport("report")}
-                    placeholder="Type your mesage"
+                    placeholder="Type your message"
                   />
                   {reportErrors.report && (
                     <p className="text-red-500 text-sm">
@@ -317,7 +320,7 @@ const PlayCourse = () => {
                         )()
                       }
                       type="button"
-                      className="bg-red-500 rounded px-2 py-1 text-white font-semibold cursor-pointer"
+                      className="cursor-pointer rounded-md bg-destructive px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-destructive/90"
                     >
                       {loading ? (
                         <>
@@ -336,29 +339,34 @@ const PlayCourse = () => {
             </div>
           </div>
           <div className="m-2">
-            {chapter ? (
-              <video
-                src={chapter as string}
-                autoPlay
-                controls
-                muted={false}
-                controlsList="nodownload"
-              />
-            ) : (
-              <p>Video not available</p>
-            )}
+            <div className="overflow-hidden rounded-xl border bg-black shadow-sm">
+              {chapter ? (
+                <video
+                  src={chapter as string}
+                  autoPlay
+                  controls
+                  muted={false}
+                  controlsList="nodownload"
+                  className="aspect-video w-full"
+                />
+              ) : (
+                <p className="p-10 text-center text-sm text-white/70">
+                  Video not available
+                </p>
+              )}
+            </div>
 
-            <div className=" md:hidden block w-full mt-3 ">
-              <div className="bg-white border border-teal-500 rounded ">
+            <div className="mt-4 w-full md:hidden">
+              <div className="rounded-xl border bg-card shadow-sm">
                 <div className="m-3 space-y-2">
-                  <p className="font-bold">Course contents</p>
+                  <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Course contents</p>
 
                   {course &&
                     course.sections.sections.map((section, index) => (
                       <Accordion
                         key={index}
                         type="multiple"
-                        className="w-full  border-1 border-teal-500 rounded"
+                        className="w-full rounded-lg border px-3"
                       >
                         <AccordionItem value={`Section - ${index + 1}`}>
                           <AccordionTrigger className="cursor-pointer">
@@ -373,12 +381,12 @@ const PlayCourse = () => {
                                 setLecture(lecture);
                                 setChapter(lecture.content.video_url);
                               }}
-                              className="flex justify-between py-2 my-1 border-top bg-white mx-2"
+                              className="mx-1 my-1 flex cursor-pointer items-center justify-between rounded-md px-2 py-2 transition-colors hover:bg-muted"
                             >
                               <div className="cursor-pointer flex gap-2">
                                 <span>{lecture.title}</span>
                                 {chapter == lecture.content.video_url && (
-                                  <i className="bi bi-play-circle"></i>
+                                  <i className="bi bi-play-circle-fill text-teal-600"></i>
                                 )}
                               </div>
                               <div>{lecture.duration}</div>
@@ -392,8 +400,8 @@ const PlayCourse = () => {
             </div>
 
             <div className="m-2">
-              <Tabs defaultValue="Description" className="w-full ">
-                <TabsList className="grid w-full grid-cols-3 bg-teal-400">
+          <Tabs defaultValue="Description" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 gap-1 rounded-full bg-muted p-1">
                   <TabsTrigger value="Description">Description</TabsTrigger>
                   <TabsTrigger value="Reviews&ratings">
                     Reviews & ratings
@@ -401,41 +409,73 @@ const PlayCourse = () => {
                   <TabsTrigger value="Instructor">Instructor</TabsTrigger>
                 </TabsList>
                 <TabsContent value="Description">
-                  <div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
                     <div className="space-y-2">
-                      <div className="p-2">
-                        <p className="font-bold">
-                          {" "}
-                          Title : {course?.thumbnail}
-                        </p>
-                        <p className="font-semibold">
-                          Description : {course?.description}
-                          <br />
-                          <br />
-                          category : {course?.category}
-                          <br />
-                          Topic : {course?.subCategory}
-                          <br />
-                          Price : {course?.price}
-                          <br />
-                          Level : {course?.level}
-                          <br />
-                          created At : {course?.createdAt.slice(0, 10)}
-                        </p>
+                      <div className="space-y-4">
                         <div>
-                          <h6 className="font-bold">Tests</h6>
+                          <h3 className="text-lg font-bold">
+                            {course?.title}
+                          </h3>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Last updated {course?.createdAt.slice(0, 10)}
+                          </p>
+                        </div>
+                        <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                          {course?.description}
+                        </p>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          <div className="rounded-lg border bg-muted/40 p-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                              Category
+                            </p>
+                            <p className="mt-1 text-sm font-semibold">
+                              {course?.category}
+                            </p>
+                          </div>
+                          <div className="rounded-lg border bg-muted/40 p-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                              Topic
+                            </p>
+                            <p className="mt-1 text-sm font-semibold">
+                              {course?.subCategory}
+                            </p>
+                          </div>
+                          <div className="rounded-lg border bg-muted/40 p-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                              Price
+                            </p>
+                            <p className="mt-1 text-sm font-semibold">
+                              {course?.price}
+                            </p>
+                          </div>
+                          <div className="rounded-lg border bg-muted/40 p-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                              Level
+                            </p>
+                            <p className="mt-1 text-sm font-semibold">
+                              {course?.level}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                        <div>
+                          <h3 className="text-base font-bold">Tests</h3>
                           <div>
                             {course?.test ? (
                               course.test?.students.some(
                                 (val) => val.user == userId
                               ) ? (
-                                <div className="flex flex-col w-25 h-[200px] gap-2">
-                                  <div className="border rounded-2 shadow-lg w-full h-[150px]">
+                                <div className="flex h-[200px] w-[150px] flex-col gap-2">
+                                  <div className="h-[150px] w-full rounded-xl border bg-card shadow-sm">
                                     <h4 className="font-medium text-sm text-center">
                                       Your Score
                                     </h4>
                                     <div className="flex h-full w-full items-center justify-center">
-                                      <h1>
+                                      <h1 className="text-4xl font-extrabold text-teal-600">
                                         {
                                           course.test.students.find(
                                             (val) => val.user == userId
@@ -446,7 +486,7 @@ const PlayCourse = () => {
                                   </div>
                                   <button
                                     disabled
-                                    className="text-white p-2 text-xs shadow-lg bg-teal-300 hover:bg-teal-300 w-full"
+                                    className="w-full rounded-md bg-teal-600/60 p-2 text-xs font-semibold text-white"
                                   >
                                     Test Attended
                                   </button>
@@ -454,11 +494,11 @@ const PlayCourse = () => {
                               ) : (
                                 <div className="flex flex-col w-[150px] h-[200px] gap-2">
                                   <img
-                                    className="border rounded-2 shadow-lg w-full h-[200px]"
+                                    className="h-[200px] w-full rounded-xl border object-cover shadow-sm"
                                     src={course.image.image_url}
                                   />
                                   <button
-                                    className=" shadow-lg bg-teal-300 rounded cursor-pointer py-2 text-white  hover:bg-teal-300 w-full"
+                                    className="w-full cursor-pointer rounded-md bg-teal-600 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                                     onClick={() =>
                                       navigate(
                                         `/user/assesmentTest/${course.test._id}`
@@ -470,24 +510,27 @@ const PlayCourse = () => {
                                 </div>
                               )
                             ) : (
-                              "No Tests Available for this Course."
+                              <p className="text-sm text-muted-foreground">No Tests Available for this Course.</p>
                             )}
                           </div>
                         </div>
-                      </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </TabsContent>
                 <TabsContent value="Reviews&ratings">
-                  <div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
                     <div className="space-y-2">
                       <div>
-                        <h6 className="my-3">Reviews & Ratings</h6>
-                        <div className="grid gap-2 grid-cols-2">
+                        <h3 className="my-3 text-base font-bold">Reviews & Ratings</h3>
+                        <div className="grid gap-3 sm:grid-cols-2">
                           {ratings.length > 0 ? (
                             ratings.map((val: IRating, index) => (
                               <div
-                                className="border border-teal-400 rounded"
+                                className="rounded-xl border bg-card shadow-sm"
                                 key={index}
                               >
                                 <div className="m-3">
@@ -502,7 +545,7 @@ const PlayCourse = () => {
                                           <i className="bi bi-person-circle text-2xl"></i>
                                         </AvatarFallback>
                                       </Avatar>
-                                      <p className="text-black font-medium">
+                                      <p className="text-foreground font-medium">
                                         {val.userId.name}
                                       </p>
                                     </div>
@@ -565,7 +608,7 @@ const PlayCourse = () => {
                                                 Enter your message
                                               </label>
                                               <textarea
-                                                className="border border-teal-400 rounded py-2"
+                                                className="w-full rounded-lg border border-input bg-background p-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
                                                 {...register("rating")}
                                                 id="rating"
                                                 name="rating"
@@ -585,7 +628,7 @@ const PlayCourse = () => {
                                                     !editAlertOpen
                                                   )
                                                 }
-                                                className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300"
+                                                className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                                               >
                                                 Cancel
                                               </DialogClose>
@@ -593,8 +636,8 @@ const PlayCourse = () => {
                                                 <AlertDialogTrigger
                                                   className={`rounded text-white px-2 py-2 font-semibold ${
                                                     loading
-                                                      ? "bg-teal-300"
-                                                      : "bg-teal-500 hover:bg-teal-300 cursor-pointer"
+                                                      ? "bg-teal-600/60"
+                                                      : "bg-teal-600 hover:bg-teal-700 cursor-pointer"
                                                   }`}
                                                   disabled={
                                                     errors.rating ||
@@ -629,11 +672,11 @@ const PlayCourse = () => {
                                                     </AlertDialogDescription>
                                                   </AlertDialogHeader>
                                                   <AlertDialogFooter>
-                                                    <AlertDialogCancel className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300 hover:text-white">
+                                                    <AlertDialogCancel className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 hover:text-white">
                                                       Cancel
                                                     </AlertDialogCancel>
                                                     <AlertDialogAction
-                                                      className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300"
+                                                      className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                                                       onClick={() =>
                                                         handleSubmit(
                                                           editRating
@@ -677,7 +720,7 @@ const PlayCourse = () => {
                                           </AlertDialogHeader>
                                           <AlertDialogFooter>
                                             <AlertDialogAction
-                                              className="bg-teal-500 hover:bg-teal-500"
+                                              className="bg-teal-600 hover:bg-teal-700"
                                               type="button"
                                             >
                                               Cancel
@@ -687,7 +730,7 @@ const PlayCourse = () => {
                                                 handleDeleteRating(val._id)
                                               }
                                               type="button"
-                                              className="bg-teal-500 hover:bg-teal-500"
+                                              className="bg-teal-600 hover:bg-teal-700"
                                             >
                                               Continue
                                             </AlertDialogAction>
@@ -705,7 +748,7 @@ const PlayCourse = () => {
                                     </div>
                                     {val.review}
                                   </div>
-                                  <p className="text-black font-medium text-xs">
+                                  <p className="text-foreground font-medium text-xs">
                                     {" "}
                                     {moment(val.updatedAt).calendar()}
                                   </p>
@@ -713,12 +756,12 @@ const PlayCourse = () => {
                               </div>
                             ))
                           ) : (
-                            <div>No ratings for this course</div>
+                            <div className="col-span-full rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">No ratings for this course</div>
                           )}
                         </div>
                         <div className="flex justify-between ">
                           <Dialog>
-                            <DialogTrigger className="text-indigo-600 underline cursor-pointer font-semibold">
+                            <DialogTrigger className="text-teal-600 underline cursor-pointer font-semibold transition-colors hover:text-teal-700">
                               {ratings.length > 0 && " See more..."}
                             </DialogTrigger>
 
@@ -726,13 +769,13 @@ const PlayCourse = () => {
                               <DialogDescription></DialogDescription>
                               <DialogContent className="sm:max-w-[900px]">
                                 <div>
-                                  <h6 className="my-3">Reviews & Ratings</h6>
-                                  <ScrollArea className="h-[400px] w-full rounded-md border p-4">
-                                    <div className="grid gap-2 grid-cols-2">
+                                  <h3 className="my-3 text-base font-bold">Reviews & Ratings</h3>
+                                  <ScrollArea className="h-[400px] w-full rounded-xl border bg-card p-4">
+                                    <div className="grid gap-3 sm:grid-cols-2">
                                       {ratings.map((rating) => (
                                         <div
                                           key={rating._id}
-                                          className="border"
+                                          className="rounded-xl border bg-card shadow-sm"
                                         >
                                           <div className="m-3">
                                             <div className="flex justify-between">
@@ -750,7 +793,7 @@ const PlayCourse = () => {
                                                     <i className="bi bi-person-circle text-2xl"></i>
                                                   </AvatarFallback>
                                                 </Avatar>
-                                                <p className="text-black font-medium">
+                                                <p className="text-foreground font-medium">
                                                   {rating.userId.name}
                                                 </p>
                                               </div>
@@ -833,7 +876,7 @@ const PlayCourse = () => {
                                                           Enter your message
                                                         </label>
                                                         <textarea
-                                                          className="border border-teal-400 rounded py-2"
+                                                          className="w-full rounded-lg border border-input bg-background p-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
                                                           {...register(
                                                             "rating"
                                                           )}
@@ -858,7 +901,7 @@ const PlayCourse = () => {
                                                               !seeMoreEditAlertOpen
                                                             )
                                                           }
-                                                          className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300"
+                                                          className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                                                         >
                                                           Cancel
                                                         </DialogClose>
@@ -866,8 +909,8 @@ const PlayCourse = () => {
                                                           <AlertDialogTrigger
                                                             className={`rounded text-white px-2 py-2 font-semibold ${
                                                               loading
-                                                                ? "bg-teal-300"
-                                                                : "bg-teal-500 hover:bg-teal-300 cursor-pointer"
+                                                                ? "bg-teal-600/60"
+                                                                : "bg-teal-600 hover:bg-teal-700 cursor-pointer"
                                                             }`}
                                                             disabled={
                                                               errors.rating ||
@@ -907,11 +950,11 @@ const PlayCourse = () => {
                                                               </AlertDialogDescription>
                                                             </AlertDialogHeader>
                                                             <AlertDialogFooter>
-                                                              <AlertDialogCancel className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300 hover:text-white">
+                                                              <AlertDialogCancel className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 hover:text-white">
                                                                 Cancel
                                                               </AlertDialogCancel>
                                                               <AlertDialogAction
-                                                                className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300"
+                                                                className="rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                                                                 onClick={() =>
                                                                   handleSubmit(
                                                                     editRating
@@ -961,7 +1004,7 @@ const PlayCourse = () => {
                                                     </AlertDialogHeader>
                                                     <AlertDialogFooter>
                                                       <AlertDialogAction
-                                                        className="bg-teal-500 hover:bg-teal-500"
+                                                        className="bg-teal-600 hover:bg-teal-700"
                                                         type="button"
                                                       >
                                                         Cancel
@@ -973,7 +1016,7 @@ const PlayCourse = () => {
                                                           )
                                                         }
                                                         type="button"
-                                                        className="bg-teal-500 hover:bg-teal-500"
+                                                        className="bg-teal-600 hover:bg-teal-700"
                                                       >
                                                         Continue
                                                       </AlertDialogAction>
@@ -986,7 +1029,7 @@ const PlayCourse = () => {
                                             <div className="text-sm my-2">
                                               {rating.review}
                                             </div>
-                                            <p className="text-black font-medium text-xs">
+                                            <p className="text-foreground font-medium text-xs">
                                               {" "}
                                               {moment(
                                                 rating.createdAt
@@ -1011,7 +1054,7 @@ const PlayCourse = () => {
                             }}
                           >
                             <form>
-                              <DialogTrigger className="text-indigo-600 cursor-pointer underline font-semibold">
+                              <DialogTrigger className="text-teal-600 cursor-pointer underline font-semibold transition-colors hover:text-teal-700">
                                 {!ratings.find(
                                   (rat) => rat.userId._id == userId
                                 ) && "Rate this course"}
@@ -1020,7 +1063,7 @@ const PlayCourse = () => {
                                 <DialogHeader>
                                   <DialogTitle>
                                     {" "}
-                                    How whould you Rate this course?
+                                    How would you Rate this course?
                                   </DialogTitle>
                                   <DialogDescription></DialogDescription>
                                 </DialogHeader>
@@ -1053,7 +1096,7 @@ const PlayCourse = () => {
                                     <label htmlFor="rating">Your Message</label>
                                     <textarea
                                       {...register("rating")}
-                                      className=" border rounded border-teal-400 h-50 p-2"
+                                      className="h-50 w-full rounded-lg border border-input bg-background p-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
                                       placeholder="Type your message here."
                                       id="rating"
                                     />
@@ -1071,7 +1114,7 @@ const PlayCourse = () => {
                                         setValue("rating", "");
                                         setValue("star", 1);
                                       }}
-                                      className="bg-teal-500 hover:bg-teal-300 border px-2 py-1 text-white rounded cursor-pointer font-semibold"
+                                      className="cursor-pointer rounded-md border border-input bg-background px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-accent"
                                     >
                                       Cancel
                                     </button>
@@ -1081,7 +1124,7 @@ const PlayCourse = () => {
                                       <button
                                         type="button"
                                         disabled={loading}
-                                        className={`bg-teal-500 hover:bg-teal-300 border px-2 py-1 text-white rounded ${
+                                        className={`rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 ${
                                           loading ? "" : "cursor-pointer"
                                         } font-semibold`}
                                       >
@@ -1109,14 +1152,14 @@ const PlayCourse = () => {
                                         </AlertDialogDescription>
                                       </AlertDialogHeader>
                                       <AlertDialogFooter>
-                                        <AlertDialogCancel className="bg-teal-500 hover:bg-teal-300 text-white rounded cursor-pointer hover:text-white">
+                                        <AlertDialogCancel className="cursor-pointer rounded-md border border-input bg-background px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-accent">
                                           Cancel
                                         </AlertDialogCancel>
                                         <AlertDialogAction
                                           onClick={() => {
                                             handleSubmit(handleRating)();
                                           }}
-                                          className="bg-teal-500 hover:bg-teal-300 text-white rounded cursor-pointer"
+                                          className="cursor-pointer rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                                         >
                                           Continue
                                         </AlertDialogAction>
@@ -1130,21 +1173,25 @@ const PlayCourse = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </TabsContent>
                 <TabsContent value="Instructor">
-                  <div>
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
                     <div className="space-y-2">
                       <div>
                         <p className="font-medium text-lg">Instructor info</p>
-                        <div className="flex items-center bg-blue-200 rounded-3">
+                        <div className="flex flex-col items-start gap-5 rounded-2xl border bg-card p-5 shadow-sm sm:flex-row sm:items-center">
                           <Avatar
                             onClick={() =>
                               navigate(
                                 `/user/instructorProfile/${course?.instructorId._id}`
                               )
                             }
-                            className="md:w-48 md:h-48 w-20 h-20 m-2 rounded-full justify-center flex items-center overflow-hidden bg-gray-200"
+                            className="h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full ring-4 ring-teal-500/30 md:h-40 md:w-40"
                           >
                             <AvatarImage
                               src={course?.instructorId.avatar.avatar_url}
@@ -1154,20 +1201,17 @@ const PlayCourse = () => {
                             </AvatarFallback>
                           </Avatar>
 
-                          <div className="m-2 w-[400px] bg-gray-50/50 backdrop-blur-sm">
-                            <div className="m-4 space-y-2 overflow-hidden break-words">
-                              <div className="font-bold text-black">
+                          <div className="min-w-0 flex-1">
+                            <div className="space-y-2 overflow-hidden break-words">
+                              <div className="text-lg font-bold text-foreground">
                                 {course?.instructorId.name}
                               </div>
-                              <div className="font-bold">{"im developer"}</div>
-                              <div className="font-bold text-black">
-                                {"about me"}
-                              </div>
-                              <div className="flex items-center">
-                                <p className="text-sm font-medium">
-                                  <i className="bi bi-star-fill text-yellow-500"></i>
-                                </p>
-                                <p className="font-light">
+                              <span className="inline-block rounded-full bg-teal-600 px-3 py-1 text-xs font-semibold text-white">
+                                Instructor
+                              </span>
+                              <div className="flex items-center gap-2 pt-1">
+                                <i className="bi bi-star-fill text-yellow-500"></i>
+                                <p className="text-sm font-medium text-muted-foreground">
                                   {instructorRatings.length} instructor Ratings
                                 </p>
                               </div>
@@ -1176,26 +1220,26 @@ const PlayCourse = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </TabsContent>
               </Tabs>
             </div>
           </div>
         </div>
         <div className="hidden md:block">
-          <Separator orientation="vertical" className="bg-teal-600 " />
+          <Separator orientation="vertical" className="bg-border" />
         </div>
-        <div className="md:w-[400px] md:block hidden w-full mt-3 ">
-          <div className="bg-white border border-teal-500 rounded ">
+        <div className="hidden w-full md:block md:mt-4 md:w-[400px]">
+          <div className="rounded-xl border bg-card shadow-sm">
             <div className="m-3 space-y-2">
-              <p className="font-bold">Course contents</p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Course contents</p>
 
               {course &&
                 course.sections.sections.map((section, index) => (
                   <Accordion
                     key={index}
                     type="multiple"
-                    className="w-full  border-1 border-teal-500 rounded"
+                    className="w-full rounded-lg border px-3"
                   >
                     <AccordionItem value={`Section - ${index + 1}`}>
                       <AccordionTrigger className="cursor-pointer">
@@ -1210,12 +1254,12 @@ const PlayCourse = () => {
                             setLecture(lecture);
                             setChapter(lecture.content.video_url);
                           }}
-                          className="flex justify-between py-2 my-1 border-top bg-white mx-2"
+                          className="mx-1 my-1 flex cursor-pointer items-center justify-between rounded-md px-2 py-2 transition-colors hover:bg-muted"
                         >
                           <div className="cursor-pointer flex gap-2">
                             <span>{lecture.title}</span>
                             {chapter == lecture.content.video_url && (
-                              <i className="bi bi-play-circle"></i>
+                              <i className="bi bi-play-circle-fill text-teal-600"></i>
                             )}
                           </div>
                           <div>{lecture.duration}</div>

@@ -27,7 +27,8 @@ import {
   AlertDialogTrigger,
 } from "../../components/ui/alert-dialog";
 import { useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Camera, Loader2, Mail, Pencil } from "lucide-react";
+import { motion } from "motion/react";
 
 const Profile = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -135,120 +136,194 @@ const Profile = () => {
   }, [err]);
 
   return (
-    <div>
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <div className="h-screen w-full">
+      <div className="flex flex-1 flex-col">
         <ProfileNavbar value="Profile" />
-        <main className="w-full  md:p-8 p-2">
-          <div>
-            <div className="flex gap-10">
-              <div className="w-50">
-                <div className="m-3 md:w-48 md:h-48 w-24 h-24  rounded-full overflow-hidden bg-gray-200">
-                  <Avatar className="w-full h-full">
-                    <AvatarImage src={image.avatar_url as string} />
-                    <AvatarFallback>
-                      <i className="bi bi-person-circle text-8xl "></i>
-                    </AvatarFallback>
-                  </Avatar>
-                </div>
-                <div className="flex flex-col justify-center gap-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      if (e.target.files) {
-                        if (e.target.files[0]) {
-                          const val = e.target.files[0];
-                          changeProfile(val);
-                        }
-                      }
-                    }}
-                    className="hidden"
-                  />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+          <div className="mb-8">
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+              Account
+            </p>
+            <h1 className="mt-1 text-3xl font-extrabold tracking-tight">
+              Profile settings
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Manage your personal information and how others see you on EduHub.
+            </p>
+          </div>
 
-                  <button
-                    onClick={handleButtonClick}
-                    disabled={imageLoading}
-                    className={`${
-                      imageLoading ? "" : "cursor-pointer"
-                    } rounded-lg transition-all hover:scale-110 bg-teal-500 text-center text-white md:text-sm text-xs md:px-3 px-2 py-1 rounded-2 `}
-                  >
-                    change profile
-                  </button>
+          <div className="flex flex-col gap-6 lg:flex-row">
+            <motion.aside
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="lg:w-80 lg:shrink-0"
+            >
+              <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+                <div className="relative h-24 bg-gradient-to-br from-teal-950 via-slate-950 to-emerald-950">
                   <div
-                    onClick={() => navigate("/user/changeEmail")}
-                    className="transition-all hover:scale-110 cursor-pointer rounded-lg text-center bg-teal-500 text-white md:text-sm text-xs md:px-3 px-2 py-1 rounded-2 "
-                  >
-                    change email
+                    className="absolute inset-0"
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(circle at 20% 0%, rgba(45,212,191,0.3), transparent 60%)",
+                    }}
+                  ></div>
+                </div>
+                <div className="flex flex-col items-center px-6 pb-6">
+                  <div className="relative -mt-12 h-28 w-28 overflow-hidden rounded-full border-4 border-card bg-muted ring-4 ring-teal-500/30">
+                    <Avatar className="h-full w-full">
+                      <AvatarImage src={image.avatar_url as string} />
+                      <AvatarFallback>
+                        <i className="bi bi-person-circle text-6xl"></i>
+                      </AvatarFallback>
+                    </Avatar>
+                    {imageLoading && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                        <Loader2 className="h-6 w-6 animate-spin text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <p className="mt-4 line-clamp-1 max-w-full text-sm font-semibold">
+                    {user}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {edit ? "Editing profile" : "Viewing profile"}
+                  </p>
+
+                  <div className="mt-4 flex w-full flex-col gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        if (e.target.files) {
+                          if (e.target.files[0]) {
+                            const val = e.target.files[0];
+                            changeProfile(val);
+                          }
+                        }
+                      }}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleButtonClick}
+                      disabled={imageLoading}
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent ${
+                        imageLoading ? "opacity-60" : "cursor-pointer"
+                      }`}
+                    >
+                      <Camera className="h-4 w-4" />
+                      Change photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/user/changeEmail")}
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent"
+                    >
+                      <Mail className="h-4 w-4" />
+                      Change email
+                    </button>
                   </div>
                 </div>
               </div>
+            </motion.aside>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.1 }}
+              className="min-w-0 flex-1"
+            >
               <form
                 onSubmit={handleSubmit(handleEdit)}
-                className="w-full md:p-5 p-1 space-y-2 border-2"
+                className="overflow-hidden rounded-2xl border bg-card shadow-sm"
               >
-                <div className="flex md:gap-5 gap-0.5 ">
-                  <div>
-                    <label>Name</label>
-                    <input
-                      {...register("name")}
-                      className="shadow-lg  px-4 py-2 border border-teal-400 rounded-full md:w-full text-xs w-70 "
+                <div className="border-b px-6 py-5">
+                  <h2 className="text-lg font-bold">Personal information</h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    Keep your details accurate so others can recognize you.
+                  </p>
+                </div>
+
+                <div className="space-y-5 p-6">
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label htmlFor="name" className="text-sm font-medium">
+                        Name
+                      </label>
+                      <input
+                        id="name"
+                        {...register("name")}
+                        readOnly={!edit}
+                        className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring read-only:cursor-default read-only:bg-muted/40"
+                      />
+                      {errors.name && (
+                        <p className="text-sm text-destructive">
+                          {errors.name.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="email" className="text-sm font-medium">
+                        Email
+                      </label>
+                      <input
+                        id="email"
+                        defaultValue={user}
+                        readOnly
+                        className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-muted-foreground transition-colors read-only:cursor-default read-only:bg-muted/40"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="thumbnail" className="text-sm font-medium">
+                      Thumbnail
+                    </label>
+                    <textarea
+                      id="thumbnail"
+                      {...register("thumbnail")}
                       readOnly={!edit}
+                      className="flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring read-only:cursor-default read-only:bg-muted/40"
                     />
-                    {errors.name && (
-                      <p className="text-red-500 text-sm">
-                        {errors.name.message}
+                    {errors.thumbnail && (
+                      <p className="text-sm text-destructive">
+                        {errors.thumbnail.message}
                       </p>
                     )}
                   </div>
-                  <div>
-                    <label>Email</label>
-                    <input
-                      defaultValue={user}
-                      className="shadow-lg px-4 py-2 border border-teal-400 rounded-full md:w-full text-xs w-70"
-                      readOnly
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="aboutMe" className="text-sm font-medium">
+                      About Me
+                    </label>
+                    <textarea
+                      id="aboutMe"
+                      {...register("aboutMe")}
+                      readOnly={!edit}
+                      className="flex h-[150px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring read-only:cursor-default read-only:bg-muted/40"
                     />
+                    {errors.aboutMe && (
+                      <p className="text-sm text-destructive">
+                        {errors.aboutMe.message}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                <div>
-                  <label>Thumbnail</label>
-                  <textarea
-                    {...register("thumbnail")}
-                    className=" px-4 py-2 border border-teal-400 rounded shadow-lg md:text-sm w-full text-xs"
-                    readOnly={!edit}
-                  />
-                  {errors.thumbnail && (
-                    <p className="text-red-500 text-sm">
-                      {errors.thumbnail.message}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label>About Me</label>
-                  <textarea
-                    {...register("aboutMe")}
-                    className="h-[150px] px-4 py-2 border border-teal-400 rounded shadow-lg md:text-sm w-full text-xs"
-                    readOnly={!edit}
-                  />
-                  {errors.aboutMe && (
-                    <p className="text-red-500 text-sm">
-                      {errors.aboutMe.message}
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  onClick={() => setEdit(!edit)}
-                  type="button"
-                  className={`m-2 cursor-pointer transition-all hover:scale-110 py-2 px-4 text-white rounded font-semibold text-xs bg-teal-500 hover:bg-teal-300 ${
-                    edit ? "hidden" : "block"
-                  }`}
-                >
-                  Edit
-                </button>
-                <div className="flex">
+                <div className="flex flex-wrap items-center gap-3 border-t bg-muted/40 px-6 py-4">
+                  <button
+                    onClick={() => setEdit(!edit)}
+                    type="button"
+                    className={`inline-flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent ${
+                      edit ? "hidden" : "block"
+                    }`}
+                  >
+                    <Pencil className="h-4 w-4" />
+                    Edit
+                  </button>
                   {edit && (
                     <button
                       onClick={() => {
@@ -258,9 +333,9 @@ const Profile = () => {
                         setValue("thumbnail", "");
                       }}
                       type="button"
-                      className={`m-2 cursor-pointer transition-all hover:scale-110 py-2 px-4 text-white rounded font-semibold text-xs bg-teal-500 hover:bg-teal-300`}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent"
                     >
-                      cancell
+                      Cancel
                     </button>
                   )}
 
@@ -268,19 +343,21 @@ const Profile = () => {
                     <AlertDialogTrigger asChild>
                       <button
                         disabled={loading}
-                        className={`m-2 ${loading?"bg-teal-300":'cursor-pointer transition-all hover:scale-110 hover:bg-teal-300 bg-teal-500'} flex  py-2 px-4 text-white rounded font-semibold text-xs   ${
-                          edit ? "block" : "hidden"
-                        }`}
+                        className={`ml-auto inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors ${
+                          loading
+                            ? "bg-teal-600/60"
+                            : "cursor-pointer bg-teal-600 hover:bg-teal-700"
+                        } ${edit ? "block" : "hidden"}`}
                         type="button"
                       >
-                        {
-                          loading?
-                          
-                            <><span>Loading...</span><Loader2 className="ml-3 h-5 w-5 animate-spin" /></>
-                          
-                          :"save"
-                        }
-                        
+                        {loading ? (
+                          <>
+                            <span>Loading...</span>
+                            <Loader2 className="ml-3 h-5 w-5 animate-spin" />
+                          </>
+                        ) : (
+                          "Save"
+                        )}
                       </button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
@@ -294,12 +371,12 @@ const Profile = () => {
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel className="text-white transition-all cursor-pointer hover:scale-110 bg-teal-500 hover:bg-teal-300 hover:text-white">
+                        <AlertDialogCancel className="cursor-pointer rounded-lg border border-input bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent">
                           Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
                           onClick={() => handleSubmit(handleEdit)()}
-                          className="bg-teal-500 transition-all hover:scale-110 cursor-pointer hover:bg-teal-300"
+                          className="cursor-pointer rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                         >
                           Continue
                         </AlertDialogAction>
@@ -308,7 +385,7 @@ const Profile = () => {
                   </AlertDialog>
                 </div>
               </form>
-            </div>
+            </motion.div>
           </div>
         </main>
       </div>

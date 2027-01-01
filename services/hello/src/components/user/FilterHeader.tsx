@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import data from "../../assets/home-page/studnet.jpg";
+import { SearchIcon } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -64,25 +64,37 @@ const FilterHeader: React.FC<Props> = ({
   },[err])
 
   return (
-    <div
-      className="container-fluid mx-auto h-52 flex justify-center items-center gap-4 p-4 "
-      style={{
-        backgroundImage: `linear-gradient(rgba(73, 187, 189, 0.5),rgba(73, 187, 189, 0.5)), url(${data})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
-      <div className="w-3/4  flex flex-col gap-4">
-        <input
-          type="search"
-          id="search"
-          onChange={(e)=>setSearch(e.target.value)}
-          placeholder="Serach course here..."
-          className="bg-white py-2 rounded-2xl px-2"
-        />
+    <section className="relative overflow-hidden bg-gradient-to-br from-teal-950 via-slate-950 to-emerald-950">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(20,184,166,0.30),transparent_55%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.20),transparent_50%)]" />
+      <div className="relative mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
+        <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
+          Catalog
+        </p>
+        <h1 className="mt-2 text-3xl font-extrabold text-white md:text-4xl">
+          Explore Courses
+        </h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70 md:text-base">
+          Search by keyword, then narrow results by category, topic, level and
+          sort order.
+        </p>
 
-        <div  className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="mt-8 flex w-full flex-col gap-4 md:w-3/4">
+          <div className="relative">
+            <SearchIcon
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              id="search"
+              onChange={(e)=>setSearch(e.target.value)}
+              placeholder="Search courses here..."
+              className="h-12 w-full rounded-full border border-input bg-background pl-11 pr-4 text-sm shadow-lg focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Select
             onValueChange={(value) => {
               setCategory(value);
@@ -98,7 +110,7 @@ const FilterHeader: React.FC<Props> = ({
               })
             }}
           >
-            <SelectTrigger className="md:text-sm  w-full text-xs bg-white">
+            <SelectTrigger className="h-11 w-full border-input bg-background text-sm shadow-sm">
               <SelectValue placeholder="Select a Category" />
             </SelectTrigger>
             <SelectContent>
@@ -114,7 +126,7 @@ const FilterHeader: React.FC<Props> = ({
             </SelectContent>
           </Select>
           <Select onValueChange={(value) => setTopic(value)}>
-            <SelectTrigger className="md:text-sm  w-full text-xs bg-white">
+            <SelectTrigger className="h-11 w-full border-input bg-background text-sm shadow-sm">
               <SelectValue placeholder="Select a Topic..." />
             </SelectTrigger>
             <SelectContent>
@@ -136,7 +148,7 @@ const FilterHeader: React.FC<Props> = ({
             </SelectContent>
           </Select>
           <Select onValueChange={(value) => setLevel(value)}>
-            <SelectTrigger className="md:text-sm  w-full text-xs bg-white">
+            <SelectTrigger className="h-11 w-full border-input bg-background text-sm shadow-sm">
               <SelectValue placeholder="Select Level" />
             </SelectTrigger>
             <SelectContent>
@@ -150,7 +162,7 @@ const FilterHeader: React.FC<Props> = ({
             </SelectContent>
           </Select>
           <Select onValueChange={(value) => setSort(value)}>
-            <SelectTrigger className="md:text-sm  w-full text-xs bg-white">
+            <SelectTrigger className="h-11 w-full border-input bg-background text-sm shadow-sm">
               <SelectValue placeholder="Sort " />
             </SelectTrigger>
             <SelectContent>
@@ -168,9 +180,10 @@ const FilterHeader: React.FC<Props> = ({
               </SelectGroup>
             </SelectContent>
           </Select>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

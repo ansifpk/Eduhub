@@ -45,7 +45,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loadStripe } from "@stripe/stripe-js";
 import type { IUserProfile } from "@/@types/userProfile";
-import { CheckIcon, Send } from "lucide-react";
+import { motion } from "motion/react";
+import { staggerContainer, staggerItem } from "@/components/motions/StaggerGroup";
+import { CheckIcon, Send, UsersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const stripe = await loadStripe(import.meta.env.VITE_PUBLISH_SECRET);
 
@@ -266,73 +268,102 @@ const InstructorProfile = () => {
   return (
     <div>
       <Header />
-      <div className="p-5">
-        <div className="flex md:flex-row flex-col justify-center items-center space-y-2 gap-2">
-          <Avatar className=" rounded-full h-48 w-48">
-            <AvatarImage src={user?.avatar.avatar_url} />
-            <AvatarFallback>CN</AvatarFallback>
-          </Avatar>
-          <div className="flex border-2 drop-shadow-lg md:text-sm text-xs w-full p-2 rounded border-teal-400">
-            <div className="space-y-10">
-              <span className="font-semibold">Name : </span>
-              <span>{user?.name}</span>
-              <div>
-                <span className="font-semibold">About me : </span>
-                {user?.about}
-              </div>
-              <div>
-                <i className="bi bi-star-fill text-yellow-600"></i>2 instructor
-                Ratings
-              </div>
-              <div
-                  className="flex items-center  text-primary"
-                >
-                  Message <Send className="cursor-pointer h-4 text-primary" onClick={() => createMessageWithUser(user?._id!)}  />
-              </div>
+      <section className="relative overflow-hidden bg-gradient-to-br from-teal-950 via-slate-950 to-emerald-950">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(20,184,166,0.30),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.20),transparent_50%)]" />
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-4 py-12 md:flex-row md:py-16"
+        >
+          <motion.div variants={staggerItem} className="shrink-0">
+            <Avatar className="h-28 w-28 ring-4 ring-teal-400/40 md:h-36 md:w-36">
+              <AvatarImage src={user?.avatar.avatar_url} />
+              <AvatarFallback className="bg-teal-900 text-2xl font-semibold text-teal-200">
+                CN
+              </AvatarFallback>
+            </Avatar>
+          </motion.div>
+          <motion.div
+            variants={staggerItem}
+            className="w-full rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl md:p-6"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400">
+              Instructor
+            </p>
+            <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">
+              {user?.name}
+            </h1>
+            <div className="mt-3 text-sm leading-relaxed">
+              <span className="font-semibold">About me : </span>
+              {user?.about}
             </div>
-          </div>
-        </div>
+            <div className="mt-3 flex items-center gap-1.5 text-sm font-medium">
+              <i className="bi bi-star-fill text-yellow-500"></i>
+              2 instructor Ratings
+            </div>
+            <div className="mt-4 flex items-center gap-2 font-semibold text-primary">
+              Message
+              <Send
+                className="h-4 w-4 cursor-pointer text-primary"
+                onClick={() => createMessageWithUser(user?._id!)}
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+      </section>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-8">
         <div>
-          <Tabs defaultValue="Courses" className="w-full my-5">
-            <TabsList className="grid bg-teal-400 w-full grid-cols-3">
+          <Tabs defaultValue="Courses" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 gap-1 rounded-full bg-muted p-1">
               <TabsTrigger value="Courses">Courses</TabsTrigger>
               <TabsTrigger value="Reviews">Reviews</TabsTrigger>
               <TabsTrigger value="Subscriptions">Subscriptions</TabsTrigger>
             </TabsList>
             <TabsContent value="Courses">
-              <div className="mx-3">
+              <div className="px-1">
                 <div>
-                  <ScrollArea>
+                  <ScrollArea className="rounded-xl border bg-card/60">
                     <div className="relative flex">
-                      <div className="flex  mx-5 my-4 gap-3 m-auto ">
+                      <div className="flex gap-4 px-4 py-4">
                         {courses.map((course) => (
-                          <div
-                            className={
-                              "w-[250px]  border shadow-lg overflow-hidden "
-                            }
+                          <motion.div
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.35 }}
+                            className="group flex w-[260px] flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-xl"
                             key={course._id}
                           >
-                            <div className=" overflow-hidden border rounded-md m-1 ">
+                            <div className="relative overflow-hidden">
                               <img
                                 src={course.image.image_url}
                                 alt={course.title}
-                                width={150}
-                                height={150}
-                                className={
-                                  "h-[150px] w-full object-fill transition-all hover:scale-105 aspect-square"
-                                }
+                                loading="lazy"
+                                className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                               />
+                              <span className="absolute left-2 top-2 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                                {course.level}
+                              </span>
                             </div>
-                            <div className=" text-sm m-2 grid space-y-2 ">
-                              <div className="flex flex-wrap ">
-                                <h6 className="font-medium overflow-hidden break-words">
-                                  {course.title}
-                                </h6>
+                            <div className="flex flex-1 flex-col gap-2 p-4 text-sm">
+                              <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
+                                {course.title}
+                              </h3>
+                              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                                <span className="flex items-center gap-1">
+                                  <UsersIcon
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  {course.students.length} students
+                                </span>
+                                <span className="text-sm font-extrabold text-teal-600 dark:text-teal-400">
+                                  {course.price}/-
+                                </span>
                               </div>
-                              <p className="font-medium text-xs text-muted-foreground">
-                                Created : {course.instructorId.name} <br />
-                                Price: {course.price}
-                              </p>
                               <div className="flex flex-col gap-2">
                                 <button
                                   onClick={() =>
@@ -340,9 +371,9 @@ const InstructorProfile = () => {
                                       `/user/courseDetailes/${course._id}`
                                     )
                                   }
-                                  className="bg-teal-500 py-2 rounded w-full font-semibold text-white cursor-pointer hover:bg-teal-300 transition-all hover:scale-105"
+                                  className="w-full cursor-pointer rounded-md border border-teal-600 bg-background py-2 text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-50 dark:border-teal-700 dark:text-teal-400 dark:hover:bg-teal-950"
                                 >
-                                  View Detailes
+                                  View Details
                                 </button>
                                 <button
                                   type="button"
@@ -364,7 +395,7 @@ const InstructorProfile = () => {
                                       ? navigate("/user/cart")
                                       : handleCart(course._id)
                                   }
-                                  className="bg-teal-500 py-2 rounded transition-all hover:scale-105 cursor-pointer font-semibold text-sm w-full text-white hover:bg-teal-300"
+                                  className="w-full cursor-pointer rounded-md bg-teal-600 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
                                 >
                                   {course.students.some(
                                     (student) => student._id == userId
@@ -383,7 +414,7 @@ const InstructorProfile = () => {
                                 </button>
                               </div>
                             </div>
-                          </div>
+                          </motion.div>
                         ))}
                       </div>
                     </div>
@@ -395,14 +426,14 @@ const InstructorProfile = () => {
             <TabsContent value="Reviews">
               <div className="mx-3">
                 <div>
-                  <ScrollArea className="w-full h-[350px]  rounded-md border">
+                  <ScrollArea className="h-[380px] w-full rounded-xl border bg-card">
                     <div className="m-3">
-                      <h6 className="font-bold my-2">Reviews</h6>
+                      <h3 className="my-3 text-base font-bold">Reviews</h3>
 
-                      <div className="grid gap-2 grid-cols-2 ">
+                      <div className="grid gap-3 sm:grid-cols-2">
                         {reviews.length > 0 ? (
                           reviews.slice(0, 4).map((reviw) => (
-                            <div className=" border" key={reviw._id}>
+                            <div className="rounded-xl border bg-card shadow-sm" key={reviw._id}>
                               <div className="m-3">
                                 <div className="flex  justify-between items-center">
                                   <div className="flex gap-3">
@@ -415,7 +446,7 @@ const InstructorProfile = () => {
                                         <i className="bi bi-person-circle text-2xl"></i>
                                       </AvatarFallback>
                                     </Avatar>
-                                    <p className="text-black font-medium">
+                                    <p className="text-foreground font-medium">
                                       {reviw.userId.name}
                                     </p>
                                   </div>
@@ -475,7 +506,7 @@ const InstructorProfile = () => {
                                           )}
                                         </div>
                                         <textarea
-                                          className="border border-teal-500 rounded h-30 p-2"
+                                          className="h-30 w-full rounded-lg border border-input bg-background p-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
                                           {...register("rating")}
                                           placeholder="Type your mesage"
                                         />
@@ -490,7 +521,7 @@ const InstructorProfile = () => {
                                               <Button
                                                 disabled={loading}
                                                 type="button"
-                                                className="bg-teal-500 hover:bg-teal-300 rounded text-white font-semibold cursor-pointer transform-fill hover:scale-105"
+                                                className="bg-teal-600 hover:bg-teal-700 rounded text-white font-semibold cursor-pointer"
                                               >
                                                 {loading ? (
                                                   <>
@@ -516,7 +547,7 @@ const InstructorProfile = () => {
                                                 </AlertDialogDescription>
                                               </AlertDialogHeader>
                                               <AlertDialogFooter>
-                                                <AlertDialogCancel className="bg-teal-500 hover:bg-teal-300 text-white hover:text-white cursor-pointer transform-fill hover:scale-105">
+                                                <AlertDialogCancel className="bg-teal-600 hover:bg-teal-700 text-white hover:text-white cursor-pointer">
                                                   Cancel
                                                 </AlertDialogCancel>
                                                 <AlertDialogAction
@@ -528,7 +559,7 @@ const InstructorProfile = () => {
                                                       )
                                                     )()
                                                   }
-                                                  className="bg-teal-500 hover:bg-teal-300 text-white hover:text-white cursor-pointer transform-fill hover:scale-105"
+                                                  className="bg-teal-600 hover:bg-teal-700 text-white hover:text-white cursor-pointer"
                                                 >
                                                   Continue
                                                 </AlertDialogAction>
@@ -558,7 +589,7 @@ const InstructorProfile = () => {
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                           <AlertDialogAction
-                                            className="bg-teal-500 hover:bg-teal-500 cursor-pointer transform-fill hover:scale-105"
+                                            className="bg-teal-600 hover:bg-teal-700 cursor-pointer"
                                             type="button"
                                           >
                                             Cancel
@@ -568,7 +599,7 @@ const InstructorProfile = () => {
                                               handleDeleteRating(reviw._id)
                                             }
                                             type="button"
-                                            className="bg-teal-500 hover:bg-teal-500 cursor-pointer transform-fill hover:scale-105"
+                                            className="bg-teal-600 hover:bg-teal-700 cursor-pointer"
                                           >
                                             Continue
                                           </AlertDialogAction>
@@ -580,12 +611,12 @@ const InstructorProfile = () => {
                                 <div className="text-sm my-2">
                                   <div>
                                     {reviw.stars}
-                                    <i className="bi bi-star-fill text-yellow-600 animate-pulse"></i>{" "}
+                                    <i className="bi bi-star-fill text-yellow-500 animate-pulse"></i>{" "}
                                     {labels[`${reviw.stars}`]}
                                   </div>
                                   {reviw.review}
                                 </div>
-                                <p className="text-black font-medium text-xs">
+                                <p className="text-foreground font-medium text-xs">
                                   {" "}
                                   {moment(reviw.updatedAt).calendar()}
                                 </p>
@@ -594,17 +625,17 @@ const InstructorProfile = () => {
                           ))
                         ) : (
                           <div className="border">
-                            <div className="m-3">no reviwes</div>
+                            <div className="m-3 text-sm italic text-muted-foreground">No reviews yet</div>
                           </div>
                         )}
                       </div>
                       <div className="flex justify-between mt-2">
-                        <span className="text-indigo-500 underline font-semibold ">
+                        <span className="text-teal-600 underline font-semibold ">
                           <Dialog
                             open={seeMoreAlertOpen}
                             onOpenChange={setSeeMoreAlertOpen}
                           >
-                            <DialogTrigger className="text-indigo-600 underline cursor-pointer font-semibold">
+                            <DialogTrigger className="text-teal-700 underline cursor-pointer font-semibold">
                               {reviews.length > 0 && " See more..."}
                             </DialogTrigger>
 
@@ -612,9 +643,9 @@ const InstructorProfile = () => {
                               <DialogDescription></DialogDescription>
                               <DialogContent className="sm:max-w-[900px]">
                                 <div>
-                                  <h6 className="my-3">Reviews & Ratings</h6>
+                                  <h3 className="my-3 text-base font-bold">Reviews & Ratings</h3>
                                   <ScrollArea className="h-[400px] w-full rounded-md border p-4">
-                                    <div className="grid gap-2 grid-cols-2">
+                                    <div className="grid gap-3 sm:grid-cols-2">
                                       {reviews.map((rating) => (
                                         <div
                                           key={rating._id}
@@ -636,7 +667,7 @@ const InstructorProfile = () => {
                                                     <i className="bi bi-person-circle text-2xl"></i>
                                                   </AvatarFallback>
                                                 </Avatar>
-                                                <p className="text-black font-medium">
+                                                <p className="text-foreground font-medium">
                                                   {rating.userId.name}
                                                 </p>
                                               </div>
@@ -716,7 +747,7 @@ const InstructorProfile = () => {
                                                           Enter your message
                                                         </label>
                                                         <textarea
-                                                          className="border border-teal-400 rounded py-2"
+                                                          className="w-full rounded-lg border border-input bg-background p-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
                                                           {...register(
                                                             "rating"
                                                           )}
@@ -741,16 +772,16 @@ const InstructorProfile = () => {
                                                               !seeMoreEditAlertOpen
                                                             )
                                                           }
-                                                          className="bg-teal-500 px-2 py-2  rounded text-white cursor-pointer transform-fill hover:scale-105 font-semibold hover:bg-teal-300"
+                                                          className="bg-teal-600 px-2 py-2  rounded text-white cursor-pointer font-semibold hover:bg-teal-700"
                                                         >
                                                           Cancel
                                                         </DialogClose>
                                                         <AlertDialog>
                                                           <AlertDialogTrigger
-                                                            className={`rounded text-white px-2 py-2  transform-fill hover:scale-105 font-semibold ${
+                                                            className={`rounded text-white px-2 py-2  font-semibold ${
                                                               loading
                                                                 ? "bg-teal-300"
-                                                                : "bg-teal-500 hover:bg-teal-300 cursor-pointer"
+                                                                : "bg-teal-600 hover:bg-teal-700 cursor-pointer"
                                                             }`}
                                                             disabled={
                                                               errors.rating ||
@@ -788,11 +819,11 @@ const InstructorProfile = () => {
                                                               </AlertDialogDescription>
                                                             </AlertDialogHeader>
                                                             <AlertDialogFooter>
-                                                              <AlertDialogCancel className="bg-teal-500 transform-fill hover:scale-105 cursor-pointer rounded text-white px-2 py-2 font-semibold hover:bg-teal-300 hover:text-white">
+                                                              <AlertDialogCancel className="bg-teal-600 cursor-pointer rounded text-white px-2 py-2 font-semibold hover:bg-teal-700 hover:text-white">
                                                                 Cancel
                                                               </AlertDialogCancel>
                                                               <AlertDialogAction
-                                                                className="bg-teal-500  transform-fill hover:scale-105 cursor-pointer rounded text-white px-2 py-2 font-semibold hover:bg-teal-300"
+                                                                className="bg-teal-600  cursor-pointer rounded text-white px-2 py-2 font-semibold hover:bg-teal-700"
                                                                 onClick={() =>
                                                                   handleSubmit(
                                                                     (data) =>
@@ -835,11 +866,11 @@ const InstructorProfile = () => {
                                                       </AlertDialogDescription>
                                                     </AlertDialogHeader>
                                                     <AlertDialogFooter>
-                                                      <AlertDialogCancel className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300 hover:text-white  transform-fill hover:scale-105 cursor-pointer">
+                                                      <AlertDialogCancel className="bg-teal-600 rounded text-white px-2 py-2 font-semibold hover:bg-teal-700 hover:text-white  cursor-pointer">
                                                         Cancel
                                                       </AlertDialogCancel>
                                                       <AlertDialogAction
-                                                        className="bg-teal-500 rounded text-white px-2 py-2 font-semibold hover:bg-teal-300  transform-fill hover:scale-105 cursor-pointer"
+                                                        className="bg-teal-600 rounded text-white px-2 py-2 font-semibold hover:bg-teal-700  cursor-pointer"
                                                         onClick={() =>
                                                           handleDeleteRating(
                                                             rating._id
@@ -857,7 +888,7 @@ const InstructorProfile = () => {
                                             <div className="text-sm my-2">
                                               {rating.review}
                                             </div>
-                                            <p className="text-black font-medium text-xs">
+                                            <p className="text-foreground font-medium text-xs">
                                               {" "}
                                               {moment(
                                                 rating.createdAt
@@ -874,7 +905,7 @@ const InstructorProfile = () => {
                           </Dialog>
                         </span>
 
-                        <span className="text-indigo-500 underline font-semibold ">
+                        <span className="text-teal-600 underline font-semibold ">
                           <Dialog
                             open={addOpenAlert}
                             onOpenChange={() => {
@@ -939,7 +970,7 @@ const InstructorProfile = () => {
                                 })}
                               </div>
                               <textarea
-                                className="border border-teal-500 rounded h-30 p-2"
+                                className="h-30 w-full rounded-lg border border-input bg-background p-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
                                 {...register("rating")}
                                 placeholder="Type your mesage"
                               />
@@ -954,7 +985,7 @@ const InstructorProfile = () => {
                                     <button
                                       disabled={loading}
                                       type="button"
-                                      className="bg-teal-500 transform-fill hover:scale-105 hover:bg-teal-300 rounded px-2 py-1 text-white font-semibold cursor-pointer"
+                                      className="bg-teal-600 hover:bg-teal-700 rounded px-2 py-1 text-white font-semibold cursor-pointer"
                                     >
                                       {loading ? (
                                         <>
@@ -979,11 +1010,11 @@ const InstructorProfile = () => {
                                       </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
-                                      <AlertDialogCancel className="bg-teal-500 transform-fill hover:scale-105 hover:bg-teal-300 text-white hover:text-white cursor-pointer">
+                                      <AlertDialogCancel className="bg-teal-600 hover:bg-teal-700 text-white hover:text-white cursor-pointer">
                                         Cancel
                                       </AlertDialogCancel>
                                       <AlertDialogAction
-                                        className="bg-teal-500 transform-fill hover:scale-105 hover:bg-teal-300 cursor-pointer"
+                                        className="bg-teal-600 hover:bg-teal-700 cursor-pointer"
                                         onClick={() =>
                                           handleSubmit(handleAddReport)()
                                         }
@@ -1004,20 +1035,18 @@ const InstructorProfile = () => {
               </div>
             </TabsContent>
             <TabsContent value="Subscriptions">
-              <div className="mx-3">
+              <div className="px-1">
                 <div>
                   <ScrollArea>
                     <div className="relative flex">
-                      <div className="flex  mx-5 my-4 gap-3 m-auto ">
+                      <div className="flex items-stretch gap-4 px-2 py-4">
                         {
                           subscriptions.length > 0 ? (
                              <>
                                {subscriptions.map((value) => (
                           <div
                             key={value._id}
-                            className={
-                              "relative bg-teal-500 shadow-2xl rounded-3xl p-8 border-1 border-gray-900/10 sm:p-10 "
-                            }
+                            className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-teal-600 via-emerald-600 to-teal-700 p-6 shadow-xl sm:p-8"
                           >
                             <h3
                               className={"text-base/7 font-semibold text-white"}
@@ -1073,15 +1102,15 @@ const InstructorProfile = () => {
                                   <button
                                     type="button"
                                     onClick={() => goToDetailes(customerId)}
-                                    className={"mt-8 block rounded-md px-3.5 py-2.5 cursor-pointer text-center text-sm font-semibold w-full focus-visible:outline-2 focus-visible:outline-offset-2 sm:mt-10 bg-teal-500 text-white shadow-xs hover:bg-teal-400 focus-visible:outline-teal-500"}>
-                                    View detailes
+                                    className={"mt-8 block rounded-md px-3.5 py-2.5 cursor-pointer text-center text-sm font-semibold w-full focus-visible:outline-2 focus-visible:outline-offset-2 sm:mt-10 bg-white text-teal-700 shadow-md hover:bg-teal-50 focus-visible:outline-white"}>
+                                    View details
                                   </button>
                                 ) : (
                                   <button
                                     onClick={() => subscribe(value._id)}
                                     type="button"
                                     className={
-                                "mt-8 block rounded-md px-3.5 py-2.5 cursor-pointer text-center text-sm font-semibold focus-visible:outline-2  w-full focus-visible:outline-offset-2 sm:mt-10 bg-teal-500 text-white shadow-xs hover:bg-teal-400 focus-visible:outline-teal-500"
+                                "mt-8 block rounded-md px-3.5 py-2.5 cursor-pointer text-center text-sm font-semibold focus-visible:outline-2  w-full focus-visible:outline-offset-2 sm:mt-10 bg-white text-teal-700 shadow-md hover:bg-teal-50 focus-visible:outline-white"
                               }
                                   >
                                     Start Subscription
@@ -1094,7 +1123,7 @@ const InstructorProfile = () => {
                                   onClick={() => subscribe(value._id)}
                                   type="button"
                                   className={
-                                "mt-8 block rounded-md w-full px-3.5 py-2.5 cursor-pointer text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 sm:mt-10 bg-teal-500 text-white shadow-xs hover:bg-teal-400 focus-visible:outline-teal-500"
+                                "mt-8 block rounded-md w-full px-3.5 py-2.5 cursor-pointer text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 sm:mt-10 bg-white text-teal-700 shadow-md hover:bg-teal-50 focus-visible:outline-white"
                               }
                                 >
                                   Start Subscription
@@ -1107,7 +1136,9 @@ const InstructorProfile = () => {
                              </>
                           ):(
                               <>
-                               No subscriptions for this instructor
+                                <p className="text-sm font-medium text-muted-foreground">
+                                  No subscriptions for this instructor
+                                </p>
                               </>
                           )
                         }

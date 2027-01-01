@@ -36,6 +36,7 @@ import { Button } from "../../components/ui/button";
 import { changeEmail } from "@/redux/authSlice";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { motion } from "motion/react";
 
 const ChangeEmail = () => {
   const [second, setSecond] = useState(59);
@@ -140,25 +141,49 @@ const ChangeEmail = () => {
   }, [err]);
 
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-1xl">
-        <div className={"flex flex-col gap-6"}>
-          <Card className="overflow-hidden p-0">
+    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+      <div className="w-full max-w-md">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="flex flex-col gap-6"
+        >
+          <Card className="overflow-hidden p-0 shadow-xl">
+            <div className="relative bg-gradient-to-br from-teal-950 via-slate-950 to-emerald-950 px-8 py-8 text-center">
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(circle at 50% 0%, rgba(45,212,191,0.3), transparent 65%)",
+                }}
+              ></div>
+              <div className="relative">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20">
+                  <i className="bi bi-envelope-at text-2xl text-teal-300"></i>
+                </div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
+                  EduHub
+                </p>
+                <h1 className="mt-1 text-2xl font-bold text-white">
+                  Change your email
+                </h1>
+                <p className="mt-1.5 text-sm text-white/70">
+                  Enter your new email and we will send you an OTP to verify it.
+                </p>
+              </div>
+            </div>
             <CardContent className="grid p-0 md:grid-cols-1">
               <form onSubmit={handleSubmit(handleEmail)} className="p-6 md:p-8">
                 <div className="flex flex-col space-y-3">
-                  <div className="flex flex-col items-center text-center">
-                    <h1 className="text-2xl font-bold text-teal-400">EduHub</h1>
-                    <p className="text-muted-foreground text-balance">
-                      Enter your new email ANd we will sent you an OTP to verify
-                      this email
-                    </p>
-                  </div>
-
                   <div className="grid gap-3">
                     <label
                       htmlFor="email"
-                      className={errors.email && "text-red-500"}
+                      className={`text-sm font-medium ${
+                        errors.email
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                      }`}
                     >
                       {errors.email ? errors.email.message : "Email"}
                     </label>
@@ -166,65 +191,84 @@ const ChangeEmail = () => {
                       {...register("email")}
                       id="email"
                       type="text"
-                      placeholder="please enter your email"
+                      placeholder="you@example.com"
                       autoComplete="email"
-                      className="border py-1 rounded-full px-2 border-teal-300"
+                      className="flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
-                  
                 </div>
               </form>
-              <div className="flex gap-2 p-2">
-                  <button type="button" onClick={()=>navigate(-1)} className={`w-full bg-teal-400 flex items-center justify-center-safe hover:bg-teal-400 rounded p-2 text-white font-semibold cursor-pointer`} >
-                    cancell
-                  </button>
-                    <button
-                    type="submit"
-                    onClick={()=>handleSubmit(handleEmail)()}
-                    className={`w-full bg-teal-400 flex items-center justify-center-safe hover:bg-teal-400 rounded p-2 text-white font-semibold cursor-pointer`}
-                    disabled={loading ? true : false}
-                  >
-                    {loading ? (
-                      <><span>Loading...</span><Loader2 className="ml-3 h-5 w-5 animate-spin" /></>
-                    ) : (
-                      "Confirm"
-                    )}
-                  </button>
-                  </div>
+              <div className="flex gap-3 border-t bg-muted/40 px-6 py-4">
+                <button
+                  type="button"
+                  onClick={() => navigate(-1)}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-accent"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  onClick={() => handleSubmit(handleEmail)()}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={loading ? true : false}
+                >
+                  {loading ? (
+                    <>
+                      <span>Loading...</span>
+                      <Loader2 className="ml-3 h-5 w-5 animate-spin" />
+                    </>
+                  ) : (
+                    "Confirm"
+                  )}
+                </button>
+              </div>
             </CardContent>
           </Card>
 
-          <Dialog open={otpOpen} onOpenChange={()=>{
-            if(otpOpen){
-               setValue("otp","");
-            }
-            setOtpOpen(!otpOpen);
-          }}>
+          <Dialog
+            open={otpOpen}
+            onOpenChange={() => {
+              if (otpOpen) {
+                setValue("otp", "");
+              }
+              setOtpOpen(!otpOpen);
+            }}
+          >
             <form>
-              <DialogContent className="sm:max-w-[425px]">
+              <DialogContent className="sm:max-w-[425px] rounded-2xl">
                 <DialogHeader>
-                  <DialogTitle></DialogTitle>
-                  <DialogDescription>
-                   
+                  <DialogTitle className="sr-only">
+                    Verify your email
+                  </DialogTitle>
+                  <DialogDescription className="sr-only">
+                    Enter the one-time code sent to your email address.
                   </DialogDescription>
                 </DialogHeader>
-                <Card>
+                <Card className="border-0 shadow-none">
                   <CardHeader className="text-center">
-                    <CardTitle className="text-xl text-teal-500">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+                      Verification
+                    </p>
+                    <CardTitle className="text-xl font-bold">
                       Verify Your Email
                     </CardTitle>
                     <CardDescription>
-                      Enter your OTP that sent to your Email address.
+                      Enter the OTP that was sent to your email address.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={otpHandleSubmit(updateEmail)}>
                       <div className="grid gap-6">
                         <div className="grid gap-6">
-                          <div className="grid gap-3 items-center text-center justify-center">
-                            <label htmlFor="email">OTP</label>
+                          <div className="grid items-center justify-center gap-3 text-center">
+                            <label
+                              htmlFor="email"
+                              className="text-sm font-medium text-muted-foreground"
+                            >
+                              OTP
+                            </label>
                             {otpErrors.otp && (
-                              <p className="text-red-500">
+                              <p className="text-sm text-destructive">
                                 {otpErrors.otp.message}
                               </p>
                             )}
@@ -235,43 +279,41 @@ const ChangeEmail = () => {
                             >
                               <InputOTPGroup>
                                 <InputOTPSlot
-                                  className="border border-teal-400 rounded"
+                                  className="h-11 w-10 first:rounded-l-lg last:rounded-r-lg"
                                   index={0}
                                 />
                                 <InputOTPSlot
-                                  className="border border-teal-400 rounded"
+                                  className="h-11 w-10 first:rounded-l-lg last:rounded-r-lg"
                                   index={1}
                                 />
                               </InputOTPGroup>
                               <InputOTPSeparator />
                               <InputOTPGroup>
                                 <InputOTPSlot
-                                  className="border border-teal-400 rounded"
+                                  className="h-11 w-10 first:rounded-l-lg last:rounded-r-lg"
                                   index={2}
                                 />
                                 <InputOTPSlot
-                                  className="border border-teal-400 rounded"
+                                  className="h-11 w-10 first:rounded-l-lg last:rounded-r-lg"
                                   index={3}
                                 />
                               </InputOTPGroup>
                               <InputOTPSeparator />
                               <InputOTPGroup>
                                 <InputOTPSlot
-                                  className="border border-teal-400 rounded"
+                                  className="h-11 w-10 first:rounded-l-lg last:rounded-r-lg"
                                   index={4}
                                 />
                                 <InputOTPSlot
-                                  className="border border-teal-400 rounded"
+                                  className="h-11 w-10 first:rounded-l-lg last:rounded-r-lg"
                                   index={5}
                                 />
                               </InputOTPGroup>
                             </InputOTP>
                             <div>
-                              <p>
+                              <p className="text-sm text-muted-foreground">
                                 Time Remaining:{" "}
-                                <span
-                                  style={{ color: "black", fontWeight: 600 }}
-                                >
+                                <span className="font-semibold tabular-nums text-foreground">
                                   {minutes! < 10 ? `0${minutes}` : minutes}:
                                   {second! < 10 ? `0${second}` : second}
                                 </span>
@@ -282,7 +324,7 @@ const ChangeEmail = () => {
                                 type="button"
                                 disabled={resendLoading}
                                 onClick={resentOTP}
-                                className="w-full bg-red-500 cursor-pointer hover:bg-red-300 text-white"
+                                className="w-full cursor-pointer border border-destructive/40 bg-background text-destructive hover:bg-destructive hover:text-white"
                               >
                                 {resendLoading ? (
                                   <>
@@ -299,7 +341,7 @@ const ChangeEmail = () => {
                               disabled={
                                 loading || (minutes == 0 && second == 0)
                               }
-                              className="w-full bg-teal-500 cursor-pointer hover:bg-teal-300 text-white"
+                              className="w-full cursor-pointer bg-teal-600 text-white hover:bg-teal-700"
                             >
                               {loading ? (
                                 <>
@@ -316,11 +358,10 @@ const ChangeEmail = () => {
                     </form>
                   </CardContent>
                 </Card>
-          
               </DialogContent>
             </form>
           </Dialog>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

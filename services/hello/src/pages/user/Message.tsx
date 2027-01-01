@@ -14,7 +14,6 @@ import Header from "../../components/user/Header";
 import ProfileNavbar from "../../components/user/ProfileNavbar";
 import Footer from "../../components/user/Footer";
 import { Avatar, AvatarFallback, AvatarImage } from "../../components/ui/avatar";
-import { BellIcon } from "lucide-react";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import moment from "moment";
 import {
@@ -23,7 +22,17 @@ import {
   PopoverTrigger,
 } from "../../components/ui/popover";
 import type { INotification } from "@/@types/notificationType";
-import { Badge } from "../../components/ui/badge";
+import {
+  ArrowLeft,
+  Bell,
+  Check,
+  CheckCheck,
+  Loader2,
+  MessagesSquare,
+  Search,
+  Send,
+} from "lucide-react";
+import { motion } from "motion/react";
 
 const Message = () => {
   const [chats, setChats] = useState<IChat[]>([]);
@@ -47,6 +56,9 @@ const Message = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
   const [notifications, setNotifications] = useState<INotification[]>([]);
+  const [query, setQuery] = useState("");
+  const [sending, setSending] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   useEffect(() => {
     scrollToBottom();
@@ -90,11 +102,10 @@ const Message = () => {
 
     socket.on("getMessageNotification", (res) => {
       toast.success(`You got a new message!`);
-      if (
-        currentChat?.members.find((usr) => usr._id !== userId)?._id ==
-        res.senderId
-      ) {
-      } else {
+      const chatPartnerId = currentChat?.members.find(
+        (usr) => usr._id !== userId
+      )?._id;
+      if (chatPartnerId !== res.senderId) {
         setNotifications((prev) => [res, ...prev]);
       }
     });
@@ -196,282 +207,449 @@ const Message = () => {
 
   //* sent text
 
-  const handletext = async () => {
-    doRequest({
+  const handletext = async (message?: string) => {
+    const msgText = (message ?? text).trim();
+    if (!msgText || !currentChat || sending) return;
+    setSending(true);
+    await doRequest({
       url: userRoutes.message,
       method: "post",
-      body: { chatId: currentChat?._id!, senderId: userId, text },
+      body: { chatId: currentChat._id, senderId: userId, text: msgText },
       onSuccess: (response) => {
         setNewMessage(response.message.text);
         setText("");
         setMessages((prev) => [...prev, response.message]);
       },
     });
+    setSending(false);
   };
 
   useEffect(() => {
     err?.map((err) => toast.error(err.message));
   }, [err]);
 
+  //* derived helpers
+
+  const getOtherMember = (chat: IChat) =>
+    chat.members.find((member) => member._id !== userId);
+
+  const findMember = (memberId: string) => {
+    for (const chat of chats) {
+      const member = chat.members.find((value) => value._id === memberId);
+      if (member) return member;
+    }
+    return undefined;
+  };
+
+  const findChatByMember = (memberId: string) =>
+    chats.find((chat) =>
+      chat.members.some((value) => value._id === memberId)
+    );
+
+  const filteredChats = chats.filter((chat) =>
+    (getOtherMember(chat)?.name ?? "")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+  );
+
+  const otherUser = currentChat ? getOtherMember(currentChat) : undefined;
+  const isOtherOnline = otherUser
+    ? onlineUsers.some((online) => online.userId === otherUser._id)
+    : false;
+
+  const handleBack = () => {
+    searchParams.delete("chatId");
+    setSearchParams(searchParams);
+  };
+
+  const openChatFromNotification = (notification: INotification) => {
+    const chat = findChatByMember(notification.senderId);
+    if (!chat) return;
+    markAsRead(notification.senderId);
+    searchParams.set("chatId", chat._id);
+    setSearchParams(searchParams);
+    setNotificationsOpen(false);
+  };
+
   return (
-    <div>
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <div className="w-full">
+      <div className="flex flex-1 flex-col">
         <ProfileNavbar value="Messages" />
-        <main className="w-full flex justify-center items-center md:p-8 p-3">
-          <div className="w-full border-2 rounded h-[70vh]">
-            <div className="w-full flex rounded  gap-1">
-              <div className="w-[35%] flex justify-between border bg-teal-500 p-3">
-                <strong>Messages</strong>
-                <Popover>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+          <div className="mb-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-600">
+              Community
+            </p>
+            <h1 className="mt-1 text-3xl font-extrabold tracking-tight">
+              Messages
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Reach out to instructors and fellow learners — every conversation
+              lives here.
+            </p>
+          </div>
+
+          <motion.section
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="flex h-[72vh] min-h-[540px] overflow-hidden rounded-2xl border bg-card shadow-sm"
+          >
+            {/* ── Chat list sidebar ─────────────────────────────── */}
+            <aside
+              className={`w-full shrink-0 flex-col border-r border-border bg-card sm:w-[320px] ${
+                chatId ? "hidden sm:flex" : "flex"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5">
+                <div>
+                  <h2 className="text-sm font-bold leading-tight">Chats</h2>
+                  <p className="text-xs text-muted-foreground">
+                    {chats.length}{" "}
+                    {chats.length === 1 ? "conversation" : "conversations"}
+                  </p>
+                </div>
+
+                <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
                   <PopoverTrigger asChild>
-                    <div className="relative flex">
-                      <BellIcon className="text-white" />
-                      {
-                        notifications.length > 0 &&<span className="relative flex size-3">
-                        <span className="absolute right-3 inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
-                        <span className="relative right-3 inline-flex size-3 rounded-full bg-green-500"></span>
-                      </span>
-                      }
-                    </div>
-                  </PopoverTrigger>
-                  <PopoverContent>
-                    <ScrollArea
-                      className={`${
-                        notifications.length > 0 ? "h-[60vh]" : ""
-                      }`}
+                    <button
+                      type="button"
+                      aria-label="Notifications"
+                      className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-muted"
                     >
-                      <div className="flex justify-between gap-3">
-                        <h5>Notifications</h5>
-                      </div>
-
-                      {notifications.length > 0 ? (
-                        notifications.map((value: INotification, index) => {
-                          let name = "";
-
-                          chats.map((chat) => {
-                            chat.members.map((mem) => {
-                              if (mem._id == value.senderId) {
-                                name = mem.name;
-                              }
-                            });
-                          });
-
-                          return (
-                            <div
-                              key={`${value._id}+${index}`}
-                              onClick={() => {
-                                let id = "";
-                                let sentId = "";
-                                chats.map((chat: IChat) => {
-                                  chat.members.map((val) => {
-                                    if (val._id == value.senderId) {
-                                      id = chat._id;
-                                      sentId = value.senderId;
-                                    }
-                                  });
-                                });
-                                markAsRead(sentId);
-                                searchParams.set("chatId", id);
-                                setSearchParams(searchParams);
-                              }}
-                              className={`p-2  ${
-                                value.isRead
-                                  ? "bg-white "
-                                  : "bg-green-600 cursor-pointer"
-                              }`}
-                            >
-                              <div>{name} Sent you a new message</div>
-
-                              <div>{moment(value.date).calendar()}</div>
-                            </div>
-                          );
-                        })
-                      ) : (
-                        <p>No New Notifications...</p>
+                      <Bell className="h-4 w-4" />
+                      {notifications.length > 0 && (
+                        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-card bg-teal-600 px-1 text-[9px] font-bold text-white">
+                          {notifications.length > 9
+                            ? "9+"
+                            : notifications.length}
+                        </span>
                       )}
-                    </ScrollArea>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" className="w-80 p-0">
+                    <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                      <p className="text-sm font-semibold">Notifications</p>
+                      {notifications.length > 0 && (
+                        <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">
+                          {notifications.length} new
+                        </span>
+                      )}
+                    </div>
+                    {notifications.length > 0 ? (
+                      <div className="max-h-[340px] overflow-y-auto p-1">
+                        {notifications.map((value: INotification, index) => {
+                          const sender = findMember(value.senderId);
+                          return (
+                            <button
+                              key={`${value._id}+${index}`}
+                              type="button"
+                              onClick={() => openChatFromNotification(value)}
+                              className="flex w-full items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-teal-50"
+                            >
+                              <Avatar className="h-8 w-8 shrink-0 border border-border">
+                                <AvatarImage
+                                  src={sender?.avatar.avatar_url}
+                                />
+                                <AvatarFallback>
+                                  <i className="bi bi-person-circle text-xl"></i>
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm leading-snug">
+                                  <span className="font-semibold">
+                                    {sender?.name ?? "Someone"}
+                                  </span>{" "}
+                                  <span className="text-muted-foreground">
+                                    sent you a new message
+                                  </span>
+                                </p>
+                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                  {moment(value.date).calendar()}
+                                </p>
+                              </div>
+                              {!value.isRead && (
+                                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal-600"></span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+                        <Bell className="h-5 w-5 text-muted-foreground" />
+                        <p className="text-sm text-muted-foreground">
+                          You're all caught up
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          New message alerts will appear here.
+                        </p>
+                      </div>
+                    )}
                   </PopoverContent>
                 </Popover>
               </div>
-              <div className="w-[65%] bg-teal-500 border p-2 rounded">
-                {currentChat && (
-                  <div className="relative flex gap-2 items-center">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage
-                        src={
-                          currentChat.members.find(
-                            (user) => user._id !== userId
-                          )?.avatar.avatar_url
-                        }
-                      />
-                      <AvatarFallback>
-                        <i className="bi bi-person-circle"></i>
-                      </AvatarFallback>
-                    </Avatar>
-                    {onlineUsers.some(
-                      (val) =>
-                        val.userId ==
-                        currentChat.members.find((user) => user._id !== userId)
-                          ?._id
-                    ) && (
-                      <span className="relative flex size-3">
-                        <span className="relative right-5 top-3 inline-flex size-2 rounded-full bg-green-500"></span>
-                      </span>
-                    )}
-                    <strong className="text-white">
-                      {
-                        currentChat.members.find((user) => user._id !== userId)
-                          ?.name
-                      }
-                    </strong>
-                  </div>
-                )}
+
+              <div className="border-b border-border px-3 py-2.5">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search by name"
+                    className="h-9 w-full rounded-lg border border-input bg-muted/40 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  />
+                </div>
               </div>
-            </div>
-            <div className="flex gap-1">
-              <ScrollArea className="w-[35%] border-2  h-[60vh]">
-                {chats.length > 0 ? (
-                  <>
-                    {chats.map((chat) => {
-                      let count = 0;
-                      const otherUser = chat.members.find(
-                        (usr) => usr._id !== userId
+
+              <ScrollArea className="min-h-0 flex-1">
+                <div className="flex flex-col gap-1.5 p-2">
+                  {filteredChats.length > 0 ? (
+                    filteredChats.map((chat) => {
+                      const member = getOtherMember(chat);
+                      const isOnline = onlineUsers.some(
+                        (value) => value.userId === member?._id
                       );
-                      count = notifications.filter(
-                        (not) => not.senderId === otherUser?._id
+                      const unread = notifications.filter(
+                        (not) => not.senderId === member?._id
                       ).length;
+                      const isActive = chatId === chat._id;
 
                       return (
-                        <div
+                        <button
                           key={chat._id}
-                          onClick={async () => {
+                          type="button"
+                          onClick={() => {
                             searchParams.set("chatId", chat._id);
                             setSearchParams(searchParams);
-                            let id = chat.members.find(
-                              (member) => member._id !== userId
-                            )?._id;
-                            markAsRead(id!);
+                            if (member) markAsRead(member._id);
                           }}
-                          className="relative cursor-pointer flex items-center gap-2 p-2 border border-teal-500"
+                          className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                            isActive
+                              ? "border-teal-200 bg-teal-50"
+                              : "border-transparent hover:bg-muted"
+                          }`}
                         >
-                          <Avatar>
-                            <AvatarImage
-                              src={
-                                chat.members.find((user) => user._id !== userId)
-                                  ?.avatar.avatar_url
-                              }
-                            />
-                            <AvatarFallback>
-                              <i className="bi bi-person-circle text-2xl"></i>
-                            </AvatarFallback>
-                          </Avatar>
-                          {onlineUsers.some(
-                            (val) =>
-                              val.userId ==
-                              chat.members.find((user) => user._id !== userId)
-                                ?._id
-                          ) && (
-                            <span className="relative flex size-3">
-                              <span className="relative right-5 top-3 inline-flex size-2 rounded-full bg-green-500"></span>
-                            </span>
-                          )}
-                          <span className="text-xs font-semibold flex w-full justify-between items-center-safe">
-                            <span>
-                              {" "}
-                              {
-                                chat.members.find((user) => user._id !== userId)
-                                  ?.name
-                              }
-                            </span>
-                            {count > 0 && (
-                              <span>
-                                {" "}
-                                <Badge
-                                  className="h-5 min-w-5 rounded-full px-1 font-mono tabular-nums bg-teal-500 text-white"
-                                  variant="outline"
-                                >
-                                  {count > 5 ? "5+" : count}
-                                </Badge>
-                              </span>
+                          <div className="relative shrink-0">
+                            <Avatar className="h-10 w-10 border border-border">
+                              <AvatarImage
+                                src={member?.avatar.avatar_url}
+                              />
+                              <AvatarFallback>
+                                <i className="bi bi-person-circle text-2xl"></i>
+                              </AvatarFallback>
+                            </Avatar>
+                            {isOnline && (
+                              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-emerald-500"></span>
                             )}
-                          </span>
-                        </div>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="truncate text-sm font-semibold">
+                                {member?.name ?? "Unknown user"}
+                              </p>
+                              {unread > 0 && (
+                                <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-teal-600 px-1.5 text-[10px] font-bold text-white">
+                                  {unread > 9 ? "9+" : unread}
+                                </span>
+                              )}
+                            </div>
+                            <p
+                              className={`truncate text-xs ${
+                                isOnline
+                                  ? "text-emerald-600"
+                                  : "text-muted-foreground"
+                              }`}
+                            >
+                              {isOnline ? "Online" : "Offline"}
+                            </p>
+                          </div>
+                        </button>
                       );
-                    })}
-                  </>
-                ) : (
-                  <div className="text-center">
-                    <span>you dont have any chats</span>
-                  </div>
-                )}
+                    })
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
+                      <MessagesSquare className="h-8 w-8 text-muted-foreground/60" />
+                      <p className="text-sm font-medium">
+                        {chats.length === 0
+                          ? "No conversations yet"
+                          : "No matches found"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {chats.length === 0
+                          ? "When someone messages you, it will show up here."
+                          : "Try a different name to search for."}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </ScrollArea>
-              <div className="w-[65%]">
-                {currentChat ? (
+            </aside>
+
+            {/* ── Conversation panel ────────────────────────────── */}
+            <section
+              className={`min-w-0 flex-1 flex-col ${
+                chatId ? "flex" : "hidden sm:flex"
+              }`}
+            >
+              {!chatId ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-teal-500/25">
+                    <MessagesSquare className="h-8 w-8" />
+                  </div>
                   <div>
-                    <ScrollArea className="h-[50vh] p-3  flex flex-col">
-                      <>
-                        {messages.map((msg, index) => (
-                          <div
+                    <h3 className="text-lg font-bold">Pick a conversation</h3>
+                    <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+                      Select a chat from the list to view the conversation and
+                      reply in real time.
+                    </p>
+                  </div>
+                </div>
+              ) : !currentChat ? (
+                <div className="flex flex-1 items-center justify-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
+                </div>
+              ) : (
+                <>
+                  {/* chat header */}
+                  <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={handleBack}
+                      aria-label="Back to chats"
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted sm:hidden"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </button>
+                    <div className="relative shrink-0">
+                      <Avatar className="h-9 w-9 border border-border">
+                        <AvatarImage src={otherUser?.avatar.avatar_url} />
+                        <AvatarFallback>
+                          <i className="bi bi-person-circle text-xl"></i>
+                        </AvatarFallback>
+                      </Avatar>
+                      {isOtherOnline && (
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-emerald-500"></span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">
+                        {otherUser?.name ?? "Conversation"}
+                      </p>
+                      <p
+                        className={`text-xs ${
+                          isOtherOnline
+                            ? "text-emerald-600"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {isOtherOnline ? "Online now" : "Offline"}
+                      </p>
+                    </div>
+                    <span className="ml-auto hidden rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[10px] font-bold tracking-wider text-teal-700 uppercase sm:inline">
+                      Direct message
+                    </span>
+                  </div>
+
+                  {/* messages */}
+                  <ScrollArea className="min-h-0 flex-1 bg-muted/30">
+                    <div className="flex flex-col gap-3 p-4">
+                      {messages.map((msg, index) => {
+                        const isMine = msg.senderId === userId;
+                        return (
+                          <motion.div
                             key={`${msg._id}+${index}`}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.2 }}
                             className={`flex ${
-                              msg.senderId !== userId ? "" : "justify-end-safe"
+                              isMine ? "justify-end" : "justify-start"
                             }`}
                           >
                             <div
-                              className={`p-2 m-1 w-[50%] rounded ${
-                                msg.senderId !== userId
-                                  ? "bg-teal-800 text-white"
-                                  : "bg-teal-200 "
+                              className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 shadow-sm sm:max-w-[60%] ${
+                                isMine
+                                  ? "rounded-br-md bg-teal-600 text-white"
+                                  : "rounded-bl-md border border-border bg-card"
                               }`}
                             >
-                              {msg.text}
-                              <div className="flex justify-end-safe gap-2 items-end-safe">
-                                {msg.senderId == userId && (
-                                  <span className="text-xs">
-                                    <i
-                                      className={`bi bi-check2-all ${
-                                        msg.isRead ? "text-indigo-600" : ""
-                                      } `}
-                                    ></i>
-                                  </span>
-                                )}
-                                <span className="text-xs">
-                                  {moment(msg.createdAt).calendar()}
-                                </span>
+                              <p className="text-sm break-words whitespace-pre-wrap leading-relaxed">
+                                {msg.text}
+                              </p>
+                              <div
+                                className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
+                                  isMine
+                                    ? "text-teal-100"
+                                    : "text-muted-foreground"
+                                }`}
+                              >
+                                <span>{moment(msg.createdAt).calendar()}</span>
+                                {isMine &&
+                                  (msg.isRead ? (
+                                    <CheckCheck className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <Check className="h-3.5 w-3.5" />
+                                  ))}
                               </div>
                             </div>
-                          </div>
-                        ))}
-                        <div ref={messagesEndRef} />
-                      </>
-                    </ScrollArea>
-                    <div className="flex items-center p-2">
-                      <InputEmoji
-                        placeholder="Type a Messsage"
-                        placeholderColor="black"
-                        value={text}
-                        onChange={(e) => {
-                          let value = e == "</br>" ? "" : e;
-                          setText(value);
-                        }}
-                        shouldReturn={true}
-                        shouldConvertEmojiToImage={false}
-                      />
-                      {text.length > 0 && (
-                        <i
-                          onClick={handletext}
-                          className="bi bi-send-fill cursor-pointer"
-                        ></i>
-                      )}
+                          </motion.div>
+                        );
+                      })}
+                      <div ref={messagesEndRef} />
                     </div>
+                  </ScrollArea>
+
+                  {/* composer */}
+                  <div className="border-t border-border bg-card px-3 py-3 sm:px-4">
+                    <div className="flex items-end gap-2">
+                      <div className="min-w-0 flex-1 rounded-2xl focus-within:ring-2 focus-within:ring-teal-500/30 [&_.react-input-emoji--container]:m-0 [&_.react-input-emoji--container]:w-full [&_.react-input-emoji--container]:text-foreground">
+                        <InputEmoji
+                          placeholder="Type a message"
+                          placeholderColor="#94a3b8"
+                          value={text}
+                          onChange={(e) => {
+                            const value = e == "</br>" ? "" : e;
+                            setText(value);
+                          }}
+                          onEnter={(value) => {
+                            if (value.trim()) void handletext(value);
+                          }}
+                          shouldReturn={true}
+                          shouldConvertEmojiToImage={false}
+                          borderRadius={16}
+                          borderColor="var(--border)"
+                          background="transparent"
+                          height={46}
+                          fontSize={15}
+                          color="currentColor"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handletext()}
+                        disabled={!text.trim() || sending}
+                        aria-label="Send message"
+                        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-teal-600 text-white shadow-sm transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Send className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <p className="mt-1.5 hidden text-[11px] text-muted-foreground sm:block">
+                      Press{" "}
+                      <span className="font-medium text-foreground">Enter</span>{" "}
+                      to send ·{" "}
+                      <span className="font-medium text-foreground">
+                        Shift + Enter
+                      </span>{" "}
+                      for a new line
+                    </p>
                   </div>
-                ) : (
-                  <div className="text-center">No chat selected</div>
-                )}
-              </div>
-            </div>
-          </div>
+                </>
+              )}
+            </section>
+          </motion.section>
         </main>
       </div>
       <Footer />
