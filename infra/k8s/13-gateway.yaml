@@ -36,9 +36,6 @@ spec:
               value: http://profile-service:3004
             - name: PURCHASE_SERVICE_URL
               value: http://purchase-service:3005
-            # JWT_SECRET / JWT_PUBLIC_KEY removed: the gateway is a pure
-            # reverse proxy (no edge auth) and reads neither, while the
-            # current login-secrets no longer carries those keys.
             - name: RATE_LIMIT_MAX
               value: "120"
             - name: RATE_LIMIT_WINDOW_MS
@@ -51,12 +48,15 @@ spec:
               port: 3006
             initialDelaySeconds: 3
             periodSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /healthz/live
               port: 3006
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 5
           resources:
             requests:
               cpu: 50m

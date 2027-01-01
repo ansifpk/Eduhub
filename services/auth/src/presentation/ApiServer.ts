@@ -39,7 +39,7 @@ export class ApiServer {
                     origin: allowedOrgins,
                     credentials:true
                 },
-                path: process.env.SOCKET_PATH,
+                path: process.env.SOCKET_PATH || "/auth/socket.io/",
                 adapter: createAdapter(pub, sub),
             });
             ApiServer.io = io;
@@ -60,7 +60,7 @@ export class ApiServer {
                 return online;
             };
 
-            io.on("connect",(socket:Socket)=>{
+            io.on("connection",(socket:Socket)=>{
                 const userId = socket.handshake.query.userId as string;
                 // one room per user: a block event reaches every tab of that
                 // user, on whichever pod their socket lives

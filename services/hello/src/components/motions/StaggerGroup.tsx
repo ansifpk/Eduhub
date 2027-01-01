@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 export const staggerItem = {
   hidden: { opacity: 0, y: 30 },
@@ -51,12 +51,12 @@ function StaggerGroup() {
       viewport={{ once: false, amount: 0.2 }}
       variants={staggerContainer}
     >
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {steps.map((f) => (
               <StaggerItem key={f.title}>
-                <div style={{ padding: "1.5rem", borderRadius: 12, background: "#161a21", border: "1px solid #262b34" }}>
-                  <h3 style={{ margin: "0 0 0.5rem" }}>{f.title}</h3>
-                  <p style={{ margin: 0, color: "#8b93a1" }}>{f.body}</p>
+                <div className="h-full rounded-xl border border-[#262b34] bg-[#161a21] p-6 transition-shadow hover:shadow-lg">
+                  <h3 className="mb-2 font-semibold">{f.title}</h3>
+                  <p className="text-sm text-[#8b93a1]">{f.body}</p>
                 </div>
               </StaggerItem>
             ))}

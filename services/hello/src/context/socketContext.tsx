@@ -22,22 +22,24 @@ export const SocketProvider: React.FC<{children: React.ReactNode}> = ({children}
         if(userId){
             const newSocket = io(import.meta.env.VITE_APIGATEWAY,{
                 path: '/auth/socket.io',
+                transports: ["websocket"],
                 query:{
                     userId
                 }
             })
             setSocket(newSocket);
+            newSocket.on('connect', () => console.log('connected', newSocket.id))
+            newSocket.on('connect_error', (err) => console.log('socket error:', err.message))
             newSocket.on(`block:${userId}`,()=>{
                 console.log("user blocked",userId)
               toast.error("Access blocked by Admin")
               dispatch(removeUser())
               navigate("/signIn");
             })
-            return ()=>{
-                newSocket.disconnect();
-            }
+            return () => { newSocket.disconnect() }
+
         }
-    },[userId,socket]);
+    },[userId]);
     
     return (
         <SocketContext.Provider value={socket} >{children}</SocketContext.Provider>

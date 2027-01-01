@@ -1,5 +1,5 @@
 import type { RevealProps } from "@/@types/RevealProps";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 
 function RevealLeft({ children, delay = 0, className }: RevealProps) {

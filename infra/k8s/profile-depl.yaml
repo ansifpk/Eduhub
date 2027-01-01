@@ -83,6 +83,7 @@ spec:
             # consumer groups joined serially (~60-75s), and much longer
             # during rebalance storms when several services restart at once.
             periodSeconds: 3
+            timeoutSeconds: 3
             failureThreshold: 60
           readinessProbe:
             httpGet:
@@ -90,12 +91,15 @@ spec:
               port: 3004
             initialDelaySeconds: 2
             periodSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /healthz/live
               port: 3004
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 5
           resources:
             requests:
               cpu: 50m

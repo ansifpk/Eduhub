@@ -6,7 +6,7 @@ import Forstudents from "../../assets/home-page/studnet.jpg";
 import Forteachers from "../../assets/home-page/teacher-home.jpg";
 import StarBorder from "../../components/StarBorder";
 import { ArrowRightCircleIcon } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import RevealScale from "@/components/motions/RevealScale";
 import RevealUp from "@/components/motions/RevealUp";
 import FaqPage from "@/components/user/FaqPage";
@@ -22,31 +22,27 @@ import testimonials from "@/lib/utils";
 const Home = () => {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col ">
+    <div className="flex flex-col">
       <Header />
       <div
-        style={{
-          backgroundImage: `url(${Forteachers})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-        className=" flex items-center justify-center  text-center min-h-screen"
+        style={{ backgroundImage: `url(${Forteachers})` }}
+        className="relative flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat text-center"
       >
-        <div className="flex flex-col space-y-5 items-center justify-center-safe">
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
+        <div aria-hidden="true" className="absolute inset-0 bg-black/45" />
+        <div className="relative z-10 flex flex-col items-center justify-center-safe space-y-5 px-4">
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="font-bold text-5xl text-white"
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="max-w-3xl text-balance text-4xl font-bold text-white drop-shadow-lg sm:text-5xl"
           >
             Learn Without Limits with EduHub
-          </motion.p>
+          </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className=" text-white"
+            transition={{ duration: 0.6, delay: 0.25 }}
+            className="max-w-2xl text-balance text-white/85"
           >
             Access expert-led courses in tech, business, design, languages, and more. Learn at your own pace, on any device, and build skills that move your career forward
           </motion.p>
@@ -69,24 +65,23 @@ const Home = () => {
       {/* Trust bar */}
 
       <RevealUp>
-        <div className="flex m-5 p-5 text-teal-500  justify-center gap-20 item-center text-center">
+        <div className="mx-5 my-10 grid grid-cols-2 items-start gap-6 rounded-2xl border bg-card p-8 text-center shadow-sm sm:gap-8 md:grid-cols-4">
           <div>
-            <span className="text-6xl  font-semibold">10,000+</span>
-            <p className="text-teal-400">Learners</p>
+            <span className="text-4xl font-bold text-teal-600 dark:text-teal-400 sm:text-5xl">10,000+</span>
+            <p className="mt-1 text-sm text-muted-foreground">Learners</p>
           </div>
           <div>
-            <span className="text-6xl font-semibold">200+</span>
-            <p className="text-teal-400" >Courses</p>
+            <span className="text-4xl font-bold text-teal-600 dark:text-teal-400 sm:text-5xl">200+</span>
+            <p className="mt-1 text-sm text-muted-foreground">Courses</p>
           </div>
           <div>
-            <span className="text-6xl font-semibold">50+</span>
-            <p className="text-teal-400">Expert Instructors</p>
+            <span className="text-4xl font-bold text-teal-600 dark:text-teal-400 sm:text-5xl">50+</span>
+            <p className="mt-1 text-sm text-muted-foreground">Expert Instructors</p>
           </div>
           <div>
-            <span className="text-6xl font-semibold">4.8/5</span>
-            <p className="text-teal-400">Average Rating</p>
+            <span className="text-4xl font-bold text-teal-600 dark:text-teal-400 sm:text-5xl">4.8/5</span>
+            <p className="mt-1 text-sm text-muted-foreground">Average Rating</p>
           </div>
-
         </div>
       </RevealUp>
 
@@ -94,19 +89,25 @@ const Home = () => {
 
 
 
-      <div className="m-5 text-white">
-        <h2 className="text-black mb-4 text-xl px-5 font-bold">How it works</h2>
+      <div className="mx-5 my-10">
+        <RevealUp>
+          <h2 className="mb-6 px-5 text-3xl font-bold text-teal-700 dark:text-teal-400">How it works</h2>
+        </RevealUp>
         <StaggerGroup />
       </div>
 
       <div className="mx-5">
-        <h2 className="text-center m-20 text-teal-700 text-4xl px-5 font-bold">Why choose EduHub</h2>
+        <RevealUp>
+          <h2 className="mb-10 mt-14 px-5 text-center text-3xl font-bold text-teal-700 dark:text-teal-400 md:text-4xl">
+            Why choose EduHub
+          </h2>
+        </RevealUp>
 
         {/* first paragraph */}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "center" }}>
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2">
           <RevealLeft>
-            <div className=" rounded-xl h-[220px] text-white p-5 flex items-center" >
+            <div className="flex h-[220px] items-center overflow-hidden rounded-xl border border-[#262b34] bg-[#161a21] p-4 text-white shadow-sm [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-[360px]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180" role="img" aria-labelledby="t d">
                 <title id="t">Teacher pointing at a whiteboard chart</title>
                 <desc id="d">A flat illustration of a smiling teacher with glasses, holding a book and pointing at a bar chart on a whiteboard.</desc>
@@ -174,20 +175,20 @@ const Home = () => {
             </div>
           </RevealLeft>
           <RevealRight delay={0.1}>
-            <h2 className="text-lg font-bold">Learn From Experts</h2>
-            <p>Courses are created by industry professionals with real-world experience, not just theory.</p>
+            <h2 className="mb-2 text-xl font-bold">Learn From Experts</h2>
+            <p className="text-muted-foreground">Courses are created by industry professionals with real-world experience, not just theory.</p>
           </RevealRight>
         </div>
 
         {/* second paragraph */}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "center" }}>
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2">
           <RevealLeft>
-            <h2 className="text-lg font-bold">Flexible Learning</h2>
-            <p>Study anytime, anywhere. Pause, rewind, and revisit lessons whenever you need.</p>
+            <h2 className="mb-2 text-xl font-bold">Flexible Learning</h2>
+            <p className="text-muted-foreground">Study anytime, anywhere. Pause, rewind, and revisit lessons whenever you need.</p>
           </RevealLeft>
           <RevealRight delay={0.1}>
-            <div className=" rounded-xl h-[220px] text-white p-5 flex items-center" >
+            <div className="flex h-[220px] items-center overflow-hidden rounded-xl border border-[#262b34] bg-[#161a21] p-4 text-white shadow-sm [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-[360px]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180" role="img" aria-labelledby="t d" >
                 <title id="t">Flexible learning illustration</title>
                 <desc id="d">A video lesson player with rewind, pause and forward controls, surrounded by a clock, a sun and moon, a location pin and a phone.</desc>
@@ -259,9 +260,9 @@ const Home = () => {
 
         {/* third paragraph */}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "center" }}>
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2">
           <RevealLeft>
-            <div className=" rounded-xl h-[220px] text-white p-5 flex items-center" >
+            <div className="flex h-[220px] items-center overflow-hidden rounded-xl border border-[#262b34] bg-[#161a21] p-4 text-white shadow-sm [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-[360px]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180" role="img" aria-labelledby="t d" >
                 <title id="t">Earn certificates illustration</title>
                 <desc id="d">A course certificate with a gold seal and ribbon, a graduation cap, and an arrow pointing to a profile card with a new certificate added.</desc>
@@ -312,20 +313,20 @@ const Home = () => {
             </div>
           </RevealLeft>
           <RevealRight delay={0.1}>
-            <h2 className="text-lg font-bold">Earn Certificates</h2>
-            <p>Complete a course and get a certificate you can add to your resume or LinkedIn profile.</p>
+            <h2 className="mb-2 text-xl font-bold">Earn Certificates</h2>
+            <p className="text-muted-foreground">Complete a course and get a certificate you can add to your resume or LinkedIn profile.</p>
           </RevealRight>
         </div>
 
         {/* fourth paragraph */}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "center" }}>
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2">
           <RevealLeft>
-            <h2 className="text-lg font-bold">Hands-On Projects</h2>
-            <p>Apply what you learn with practical assignments, quizzes, and real projects.</p>
+            <h2 className="mb-2 text-xl font-bold">Hands-On Projects</h2>
+            <p className="text-muted-foreground">Apply what you learn with practical assignments, quizzes, and real projects.</p>
           </RevealLeft>
           <RevealRight delay={0.1}>
-            <div className=" rounded-xl h-[220px] text-white p-5 flex items-center" >
+            <div className="flex h-[220px] items-center overflow-hidden rounded-xl border border-[#262b34] bg-[#161a21] p-4 text-white shadow-sm [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-[360px]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180" role="img" aria-labelledby="t d" >
                 <title id="t">Hands-on projects illustration</title>
                 <desc id="d">A code editor with a run button, a quiz checklist with completed items, and a project card with a progress ring and bar chart, showing practical assignments, quizzes and real projects.</desc>
@@ -387,9 +388,9 @@ const Home = () => {
 
         {/* fifth paragraph */}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "center" }}>
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2">
           <RevealLeft>
-            <div className=" rounded-xl h-[220px] text-white p-5 flex items-center" >
+            <div className="flex h-[220px] items-center overflow-hidden rounded-xl border border-[#262b34] bg-[#161a21] p-4 text-white shadow-sm [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-[360px]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180" role="img" aria-labelledby="t d">
                 <title id="t">Learn on any device illustration</title>
                 <desc id="d">A laptop, a tablet and a phone all showing the same video lesson at the same progress point, connected by a sync icon, showing that learning continues across devices.</desc>
@@ -448,20 +449,20 @@ const Home = () => {
             </div>
           </RevealLeft>
           <RevealRight delay={0.1}>
-            <h2 className="text-lg font-bold" >Learn on Any Device</h2>
-            <p>Continue where you left off on your phone, tablet, or computer.</p>
+            <h2 className="mb-2 text-xl font-bold">Learn on Any Device</h2>
+            <p className="text-muted-foreground">Continue where you left off on your phone, tablet, or computer.</p>
           </RevealRight>
         </div>
 
         {/* sixth paragraph */}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "center" }}>
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2">
           <RevealLeft>
-            <h2 className="text-lg font-bold">Community Support</h2>
-            <p>Ask questions, share ideas, and learn alongside other students.</p>
+            <h2 className="mb-2 text-xl font-bold">Community Support</h2>
+            <p className="text-muted-foreground">Ask questions, share ideas, and learn alongside other students.</p>
           </RevealLeft>
           <RevealRight delay={0.1}>
-            <div className=" rounded-xl h-[220px] text-white p-5 flex items-center" >
+            <div className="flex h-55 items-center overflow-hidden rounded-xl border border-[#262b34] bg-[#161a21] p-4 text-white shadow-sm [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-[360px]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180" role="img" aria-labelledby="t d">
                 <title id="t">Community support illustration</title>
                 <desc id="d">Three smiling students, each with a speech bubble showing a question mark, a lightbulb idea and a heart, plus smaller chat bubbles, showing students asking questions and sharing ideas together.</desc>
@@ -537,9 +538,11 @@ const Home = () => {
       {/* Fuetured course section */}
 
       <div className="mb-30">
-        <h2 className="m-20 px-5 text-center text-4xl font-bold text-teal-700">
-          Featured Courses
-        </h2>
+        <RevealUp>
+          <h2 className="mb-10 mt-14 px-5 text-center text-3xl font-bold text-teal-700 dark:text-teal-400 md:text-4xl">
+            Featured Courses
+          </h2>
+        </RevealUp>
 
         <motion.div
           className="mx-auto  grid max-w-6xl grid-cols-1 gap-8 px-5 sm:grid-cols-2 lg:grid-cols-3"
@@ -549,19 +552,19 @@ const Home = () => {
           variants={staggerContainer}
         >
           {[1, 2, 3].map((val) => (
-            <motion.div key={val} variants={staggerItem}>
+            <motion.div key={val} variants={staggerItem} whileHover={{ y: -6 }}>
               <div
-                className="w-full border shadow-lg overflow-hidden"
+                className="group w-full overflow-hidden rounded-xl border bg-card shadow-md transition-shadow hover:shadow-xl"
                 key={val}
               >
-                <div className="overflow-hidden border rounded-md m-1">
+                <div className="m-2 overflow-hidden rounded-lg border">
                   <img
                     src={'course.image.image_url'}
                     alt={'course.title'}
-                    className="h-[150px] w-full object-cover transition-all hover:scale-105"
+                    className="h-37.5 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
-                <div className="text-sm m-2 space-y-2">
+                <div className="space-y-2 p-3 text-sm">
                   <h6 className="font-medium leading-tight line-clamp-2">
                     {'course.title'}
                   </h6>
@@ -577,14 +580,14 @@ const Home = () => {
                       // onClick={() =>
                       //   navigate(`/user/courseDetailes/${course._id}`)
                       // }
-                      className="bg-teal-500 cursor-pointer text-sm w-full text-white hover:bg-teal-300 transition-all hover:scale-105"
+                      className="w-full cursor-pointer bg-teal-500 text-sm text-white transition-colors hover:bg-teal-600"
                     >
                       View Details
                     </Button>
                     <Button
                       type="button"
                       // onClick={() => course.students.some((student) => student._id == userId) || plans.some((sub) => sub.subscriptionId.instructorId._id == course.instructorId._id) ? navigate(`/user/playCourse/${course._id}`) : cart?.courses.some((cour) => cour._id == course._id) ? navigate('/user/cart') : handleCart(course._id)}
-                      className="bg-teal-500 cursor-pointer  text-sm w-full text-white hover:bg-teal-300 transition-all hover:scale-105"
+                      className="w-full cursor-pointer bg-teal-500 text-sm text-white transition-colors hover:bg-teal-600"
                     >
                       {/* {course.students.some((student) => student._id == userId) || plans.some((sub) => sub.subscriptionId.instructorId._id == course.instructorId._id) ? "Go To Class" : cart?.courses.some((cour) => cour._id == course._id) ? "Go To Cart" : "Add To Cart"} */}
                     </Button>
@@ -600,15 +603,18 @@ const Home = () => {
 
       {/*  best instructors */}
 
-      <div className="mb-20 mx-10">
-        <div className="mb-10">
-          <h2 className="text-4xl font-bold text-teal-700">
-            Meet the instructors
-          </h2>
-          <p>Learn from People Who've Done It</p>
-          <p>Our instructors are professionals and educators who are passionate about teaching. Each course is reviewed for quality before it goes live.</p>
-
-        </div>
+      <div className="mx-5 mb-14">
+        <RevealUp>
+          <div className="mb-8 max-w-2xl">
+            <h2 className="text-3xl font-bold text-teal-700 dark:text-teal-400 md:text-4xl">
+              Meet the instructors
+            </h2>
+            <p className="mt-2 font-medium">Learn from People Who've Done It</p>
+            <p className="text-muted-foreground">
+              Our instructors are professionals and educators who are passionate about teaching. Each course is reviewed for quality before it goes live.
+            </p>
+          </div>
+        </RevealUp>
         <motion.div
           className="grid grid-cols-1 md:grid-cols-3 gap-5"
           initial="hidden"
@@ -617,18 +623,18 @@ const Home = () => {
           variants={staggerContainer}
         >
           {[1, 2, 3].map((val) => (
-            <motion.div key={val} variants={staggerItem}>
-              <div className="overflow-hidden p-5 border rounded-md m-1">
+            <motion.div key={val} variants={staggerItem} whileHover={{ y: -6 }}>
+              <div className="group m-1 overflow-hidden rounded-xl border bg-card p-5 transition-shadow hover:shadow-lg">
                 <img
                   src={'course.image.image_url'}
                   alt={'course.title'}
-                  className="h-[150px] border rounded-lg w-full object-cover transition-all hover:scale-105"
+                  className="h-37.5 w-full rounded-lg border object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <span >Ansif</span>
-                <div className="flex gap-5">
-                  <span className="border rounded-lg text-xs px-2" >web development</span>
-                  <span className="border rounded-lg px-2 text-xs" >* 4.5</span>
-                  <span className="border rounded-lg px-2 text-xs" >455k ratings</span>
+                <span className="mt-3 block font-semibold">Ansif</span>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">web development</span>
+                  <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">* 4.5</span>
+                  <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">455k ratings</span>
                 </div>
               </div>
             </motion.div>
@@ -639,35 +645,29 @@ const Home = () => {
 
       {/* popular categories */}
 
-      <div className="px-10 mb-10 space-y-5">
-        <h2 className="text-4xl font-bold text-teal-700">
-          Popular categories
-        </h2>
+      <div className="mb-10 space-y-5 px-10">
+        <RevealUp>
+          <h2 className="text-3xl font-bold text-teal-700 dark:text-teal-400 md:text-4xl">
+            Popular categories
+          </h2>
+        </RevealUp>
 
         <div className="space-y-5">
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="font-bold text-5xl text-white"
-          >
-
-          </motion.p>
-          <p>
-            <span className="cursor-pointer text-blue-600 font-bold"> Web Development </span>|
-            <span className="cursor-pointer text-blue-600 font-bold"> Data Science </span>|
-            <span className="cursor-pointer text-blue-600 font-bold"> Digital Marketing </span>|
-            <span className="cursor-pointer text-blue-600 font-bold"> Graphic Design </span>|
-            <span className="cursor-pointer text-blue-600 font-bold"> Business & Finance </span> |
-            <span className="cursor-pointer text-blue-600 font-bold"> Personal Development </span>|
-            <span className="cursor-pointer text-blue-600 font-bold"> Languages </span>|
-            <span className="cursor-pointer text-blue-600 font-bold"> Exam Preparation </span>|
+          <p className="leading-loose">
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Web Development </span>|
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Data Science </span>|
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Digital Marketing </span>|
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Graphic Design </span>|
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Business & Finance </span> |
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Personal Development </span>|
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Languages </span>|
+            <span className="cursor-pointer font-bold text-blue-600 transition-colors hover:text-teal-600 hover:underline underline-offset-2"> Exam Preparation </span>|
           </p>
 
           <RevealLeft >
 
             <button
-              className="group cursor-pointer relative inline-flex items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-teal-300 to-lime-300 p-0.5 text-sm font-medium text-gray-900 focus:outline-none focus:ring-4 focus:ring-lime-200 dark:text-white dark:focus:ring-lime-800"
+              className="group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-teal-300 to-lime-300 p-0.5 text-sm font-medium text-gray-900 transition-transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-lime-200 dark:text-white dark:focus:ring-lime-800"
             >
               <span className="relative rounded-md bg-white px-5 py-2.5 transition-all duration-200 group-hover:bg-transparent dark:bg-gray-900 dark:group-hover:bg-transparent">
                 Explore All Categories
@@ -682,12 +682,14 @@ const Home = () => {
 
       {/* quates section */}
       <div className="mx-10 mb-10 space-y-5">
-        <h2 className="text-4xl font-bold text-teal-700">
-          What Our Learners Say
-        </h2>
-        <RevealScale delay={0.2} className="grid  gap-5 grid-cols-1 md:grid-cols-4">
+        <RevealUp>
+          <h2 className="text-3xl font-bold text-teal-700 dark:text-teal-400 md:text-4xl">
+            What Our Learners Say
+          </h2>
+        </RevealUp>
+        <RevealScale delay={0.2} className="grid grid-cols-1 gap-5 md:grid-cols-4">
           {testimonials.map((val: { quote: string, name: string, role: string }) => (
-            <div className="space-y-5 border bg-gray-200 p-5 rounded-xl">
+            <div key={val.name} className="flex flex-col space-y-4 rounded-xl border bg-card p-6 shadow-sm transition-shadow hover:shadow-md">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -699,7 +701,7 @@ const Home = () => {
               </svg>
 
 
-              <p>{val.quote}</p>
+              <p className="flex-1 text-sm text-muted-foreground">{val.quote}</p>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -710,7 +712,7 @@ const Home = () => {
               </svg>
               <span className="font-bold">{val.name}</span>
               <br />
-              <span className="font-light text-sm">{val.role}</span>
+              <span className="text-sm text-muted-foreground">{val.role}</span>
             </div>
           ))}
         </RevealScale>
@@ -723,20 +725,20 @@ const Home = () => {
 
       <FaqPage />
 
-      <div className="mx-5 my-10 grid grid-cols-2 gap-5 items-center">
+      <div className="mx-5 my-10 grid grid-cols-1 items-center gap-5 md:grid-cols-2">
         <RevealLeft>
           <div
-            className="bg-local rounded-lg text-white flex flex-col items-center justify-center h-[250px]"
+            className="relative flex h-62.5 flex-col items-center justify-center overflow-hidden rounded-xl text-white shadow-lg"
             style={{
               backgroundImage: `linear-gradient(
-                      rgba(4, 18, 19, 0.0),
-                  rgba(10, 10, 10, 0.0)
+                      rgba(4, 18, 19, 0.35),
+                  rgba(10, 10, 10, 0.65)
                     ), url(${Forteachers})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
           >
-            <span className="md:font-bold md:text-2xl font-semibold text-xl ">
+            <span className="text-xl font-semibold md:text-2xl md:font-bold">
               FOR INSTRUCTORS
             </span>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -744,7 +746,7 @@ const Home = () => {
                 type="button"
                 onClick={() => navigate("/instructor/login")}
                 className={
-                  "bg-gray-500/50 rounded-full text-white mt-3  cursor-pointer"
+                  "mt-3 cursor-pointer rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
                 }
               >
                 Start a class today
@@ -754,17 +756,17 @@ const Home = () => {
         </RevealLeft>
         <RevealRight >
           <div
-            className="bg-local rounded-lg text-white flex flex-col items-center justify-center  h-[250px]"
+            className="relative flex h-62.5 flex-col items-center justify-center overflow-hidden rounded-xl text-white shadow-lg"
             style={{
               backgroundImage: `linear-gradient(
-                      rgba(4, 18, 19, 0.0),
-                  rgba(10, 10, 10, 0.0)
+                      rgba(4, 18, 19, 0.35),
+                  rgba(10, 10, 10, 0.65)
                     ), url(${Forstudents})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
           >
-            <span className="md:font-bold font-semibold text-xl md:text-2xl">
+            <span className="text-xl font-semibold md:text-2xl md:font-bold">
               FOR STUDENTS
             </span>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -772,7 +774,7 @@ const Home = () => {
                 type="button"
                 onClick={() => navigate("/user/courses")}
                 className={
-                  "bg-gray-500/50 rounded-full text-white mt-3  cursor-pointer"
+                  "mt-3 cursor-pointer rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
                 }
               >
                 Explore our Courses
@@ -785,24 +787,24 @@ const Home = () => {
 
 
       <RevealScale>
-        <div className="p-10 m-5 text-white text-center rounded-2xl bg-[#161a21] border border-[#262b34]">
-          <h3 className=" text-xl font-semibold">Ready to Start Learning?</h3>
-          <p>Join thousands of learners building new skills with EduHub. Your next opportunity starts with one lesson.</p>
+        <div className="m-5 rounded-2xl border border-[#262b34] bg-[#161a21] px-6 py-12 text-center text-white">
+          <h3 className="text-2xl font-semibold">Ready to Start Learning?</h3>
+          <p className="mx-auto mt-2 max-w-xl text-white/70">
+            Join thousands of learners building new skills with EduHub. Your next opportunity starts with one lesson.
+          </p>
 
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <motion.div className="mt-4 inline-block" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Button
               type="button"
               onClick={() => navigate("/signUp")}
               className={
-                "bg-gray-500/50 rounded-full text-white mt-3  cursor-pointer"
+                "cursor-pointer rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
               }
             >
               Create Your Free Account
             </Button>
           </motion.div>
-
         </div>
-
       </RevealScale>
 
       <Footer />

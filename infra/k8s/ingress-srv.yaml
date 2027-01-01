@@ -6,11 +6,28 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
 
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "AUTH_ROUTE"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/"
+
+    # WebSocket support
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+
 spec:
   ingressClassName: nginx
   rules:
     - http:
         paths:
+          - path: /auth/socket.io
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: auth-service   
+                port:
+                  number: 3000 
+
           - path: /?(.*)
             pathType: ImplementationSpecific
             backend:

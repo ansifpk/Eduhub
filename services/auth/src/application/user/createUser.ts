@@ -47,9 +47,7 @@ export class CreateUser implements ICreateUser {
         
               if (tokens) {
                 await this._otpRepository.deleteOtp(decoded.email);
-                // announce the new user from here: the raw entity (password
-                // hash, createdAt) is only visible inside the use case, and
-                // publishing is application work — not the controller's
+              
                 await this._eventPublisher.userCreated({
                   _id: user._id! as string,
                   name: user.name as string,
@@ -58,8 +56,7 @@ export class CreateUser implements ICreateUser {
                   password: user.password,
                   createdAt: user.createdAt!,
                 });
-                // boundary contract: hand the presentation layer a DTO, never
-                // the entity (no password hash leaves the application layer)
+
                 return { user: mapUserToLoginDto(user), tokens };
               }
             } catch (err) {
