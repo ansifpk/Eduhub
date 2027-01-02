@@ -268,7 +268,7 @@ const InstructorProfile = () => {
   return (
     <div>
       <Header />
-      <section className="relative overflow-hidden bg-gradient-to-br from-teal-950 via-slate-950 to-emerald-950">
+      <section className="relative overflow-hidden bg-linear-to-br from-teal-950 via-slate-950 to-emerald-950">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(20,184,166,0.30),transparent_55%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.20),transparent_50%)]" />
         <motion.div
@@ -334,7 +334,7 @@ const InstructorProfile = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.35 }}
-                            className="group flex w-[260px] flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-xl"
+                            className="group flex w-65 flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-xl"
                             key={course._id}
                           >
                             <div className="relative overflow-hidden">
@@ -426,7 +426,7 @@ const InstructorProfile = () => {
             <TabsContent value="Reviews">
               <div className="mx-3">
                 <div>
-                  <ScrollArea className="h-[380px] w-full rounded-xl border bg-card">
+                  <ScrollArea className="h-95 w-full rounded-xl border bg-card">
                     <div className="m-3">
                       <h3 className="my-3 text-base font-bold">Reviews</h3>
 
@@ -474,7 +474,7 @@ const InstructorProfile = () => {
                                         )}
                                       </DialogTrigger>
 
-                                      <DialogContent className="sm:max-w-[425px]">
+                                      <DialogContent className="sm:max-w-106.25">
                                         <AlertDialogHeader>
                                           <DialogTitle>Edit Rating</DialogTitle>
                                           <DialogDescription>
@@ -641,10 +641,10 @@ const InstructorProfile = () => {
 
                             <DialogTitle>
                               <DialogDescription></DialogDescription>
-                              <DialogContent className="sm:max-w-[900px]">
+                              <DialogContent className="sm:max-w-225">
                                 <div>
                                   <h3 className="my-3 text-base font-bold">Reviews & Ratings</h3>
-                                  <ScrollArea className="h-[400px] w-full rounded-md border p-4">
+                                  <ScrollArea className="h-100 w-full rounded-md border p-4">
                                     <div className="grid gap-3 sm:grid-cols-2">
                                       {reviews.map((rating) => (
                                         <div
@@ -699,7 +699,7 @@ const InstructorProfile = () => {
                                                         <i className="bi bi-pencil-square cursor-pointer"></i>
                                                       )}
                                                     </DialogTrigger>
-                                                    <DialogContent className="sm:max-w-[425px]">
+                                                    <DialogContent className="sm:max-w-106.25">
                                                       <DialogHeader>
                                                         <DialogTitle>
                                                           Edit Your Rating
@@ -942,7 +942,7 @@ const InstructorProfile = () => {
                               </>
                             )}
 
-                            <DialogContent className="sm:max-w-[425px]">
+                            <DialogContent className="sm:max-w-106.25">
                               <AlertDialogHeader>
                                 <DialogTitle>Add Rating</DialogTitle>
                                 <DialogDescription>
@@ -1046,7 +1046,7 @@ const InstructorProfile = () => {
                                {subscriptions.map((value) => (
                           <div
                             key={value._id}
-                            className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-teal-600 via-emerald-600 to-teal-700 p-6 shadow-xl sm:p-8"
+                            className="relative overflow-hidden rounded-2xl border border-white/15 bg-linear-to-br from-teal-600 via-emerald-600 to-teal-700 p-6 shadow-xl sm:p-8"
                           >
                             <h3
                               className={"text-base/7 font-semibold text-white"}

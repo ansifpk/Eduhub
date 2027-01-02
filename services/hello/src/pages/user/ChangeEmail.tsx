@@ -150,7 +150,7 @@ const ChangeEmail = () => {
           className="flex flex-col gap-6"
         >
           <Card className="overflow-hidden p-0 shadow-xl">
-            <div className="relative bg-gradient-to-br from-teal-950 via-slate-950 to-emerald-950 px-8 py-8 text-center">
+            <div className="relative bg-linear-to-br from-teal-950 via-slate-950 to-emerald-950 px-8 py-8 text-center">
               <div
                 className="absolute inset-0"
                 style={{
@@ -235,7 +235,7 @@ const ChangeEmail = () => {
             }}
           >
             <form>
-              <DialogContent className="sm:max-w-[425px] rounded-2xl">
+              <DialogContent className="sm:max-w-106.25 rounded-2xl">
                 <DialogHeader>
                   <DialogTitle className="sr-only">
                     Verify your email

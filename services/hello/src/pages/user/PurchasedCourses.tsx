@@ -1,36 +1,32 @@
-import { useEffect, useState } from "react";
+import type { ICourse } from "@/@types/courseType";
+import type { IRating } from "@/@types/ratingType";
+import type { ISection } from "@/@types/sectionType";
+import type { IUser } from "@/@types/userType";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { motion } from "motion/react";
 import {
   ArrowRight,
-  ArrowUpDown,
-  BadgeCheck,
+  Ban,
   BookOpen,
+  CircleCheckBig,
   GraduationCap,
   Layers,
-  Library,
   Play,
   Search,
-  Users,
+  Star,
+  type LucideIcon,
 } from "lucide-react";
 
-import type { ICourse } from "@/@types/courseType";
-import type { IUser } from "@/@types/userType";
 import useRequest from "@/hooks/useRequest";
 import userRoutes from "@/service/endPoints/userEndPoints";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   staggerContainer,
   staggerItem,
@@ -43,167 +39,173 @@ import ProfileNavbar from "../../components/user/ProfileNavbar";
 /*  Types & constants                                                  */
 /* ------------------------------------------------------------------ */
 
-type SortKey = "recent" | "oldest" | "az" | "za" | "price";
+type SortKey = "newest" | "oldest" | "az";
 
-const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: "recent", label: "Recently added" },
-  { key: "oldest", label: "Oldest first" },
-  { key: "az", label: "Title A – Z" },
-  { key: "za", label: "Title Z – A" },
-  { key: "price", label: "Price: high to low" },
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "newest", label: "Newest" },
+  { key: "oldest", label: "Oldest" },
+  { key: "az", label: "A–Z" },
 ];
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-const getInitials = (name: string) =>
-  name
-    .split(" ")
+const getSections = (course: ICourse): ISection["sections"] =>
+  course.sections?.sections ?? [];
+
+const getReviews = (course: ICourse): IRating[] => course.courseReviews ?? [];
+
+const getSectionCount = (course: ICourse) => getSections(course).length;
+
+const getLectureCount = (course: ICourse) =>
+  getSections(course).reduce(
+    (total, section) => total + (section.lectures?.length ?? 0),
+    0,
+  );
+
+const getRating = (course: ICourse) => {
+  const reviews = getReviews(course);
+  if (reviews.length === 0) return { average: 0, count: 0 };
+  const total = reviews.reduce(
+    (sum, review) => sum + (Number(review.stars) || 0),
+    0,
+  );
+  return { average: total / reviews.length, count: reviews.length };
+};
+
+const matchesQuery = (course: ICourse, needle: string) =>
+  [
+    course.title,
+    course.category,
+    course.description,
+    course.instructorId?.name,
+  ]
     .filter(Boolean)
-    .map((word) => word.charAt(0))
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+    .join(" ")
+    .toLowerCase()
+    .includes(needle);
 
-const getStudentCount = (course: ICourse) =>
-  Array.isArray(course.students) ? course.students.length : 0;
-
-const instructorName = (course: ICourse) => course.instructorId?.name ?? "";
-
-const sortCourses = (courses: ICourse[], sort: SortKey) =>
+const sortBy = (courses: ICourse[], sort: SortKey) =>
   [...courses].sort((a, b) => {
-    switch (sort) {
-      case "az":
-        return a.title.localeCompare(b.title);
-      case "za":
-        return b.title.localeCompare(a.title);
-      case "price":
-        return b.price - a.price;
-      case "oldest":
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      default:
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    }
+    if (sort === "az") return a.title.localeCompare(b.title);
+    const aTime = new Date(a.createdAt).getTime();
+    const bTime = new Date(b.createdAt).getTime();
+    return sort === "oldest" ? aTime - bTime : bTime - aTime;
   });
 
 /* ------------------------------------------------------------------ */
 /*  Course card                                                        */
 /* ------------------------------------------------------------------ */
 
-interface CourseCardProps {
-  course: ICourse;
-}
-
-const CourseCard = ({ course }: CourseCardProps) => {
+const CourseCard = ({ course }: { course: ICourse }) => {
+  const [imageFailed, setImageFailed] = useState(false);
   const navigate = useNavigate();
-  const instructor = course.instructorId;
-  const avatarUrl = instructor?.avatar?.avatar_url;
-  const learners = getStudentCount(course);
+
+  const lectures = getLectureCount(course);
+  const sections = getSectionCount(course);
+  const { average, count } = getRating(course);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <motion.article
+      variants={staggerItem}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+    >
       {/* Thumbnail */}
-      <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-teal-500 via-teal-600 to-cyan-700">
-        <span className="absolute inset-0 flex items-center justify-center">
-          <BookOpen className="size-10 text-white/70" />
-        </span>
-        {course.image?.image_url && (
+      <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-teal-500 to-emerald-600">
+        {imageFailed ? (
+          <div className="flex h-full w-full items-center justify-center text-white/80">
+            <GraduationCap className="size-12" strokeWidth={1.5} />
+          </div>
+        ) : (
           <img
-            src={course.image.image_url}
+            src={course.image?.image_url}
             alt={course.title}
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            onError={(event) => {
-              event.currentTarget.style.display = "none";
-            }}
+            onError={() => setImageFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         )}
 
-        <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/25"
+        />
+
+        <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
           {course.level}
         </span>
-        {course.subscription && (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-amber-950">
-            <BadgeCheck className="size-3" />
-            In plan
-          </span>
-        )}
+        <span className="absolute right-3 top-3 max-w-[9rem] truncate rounded-full bg-teal-600 px-2.5 py-1 text-[10px] font-semibold text-white">
+          {course.category}
+        </span>
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-teal-700 shadow-sm">
+          <CircleCheckBig className="size-3" />
+          Purchased
+        </span>
       </div>
 
-      {/* Details */}
-      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-          <span className="truncate">{course.category}</span>
-          {course.subCategory && (
-            <>
-              <span aria-hidden className="text-muted-foreground">
-                •
-              </span>
-              <span className="truncate text-muted-foreground">
-                {course.subCategory}
-              </span>
-            </>
-          )}
+      {/* Body */}
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="inline-flex items-center gap-1 font-semibold">
+            <Star className="size-3.5 fill-amber-400 text-amber-400" />
+            {count > 0 ? average.toFixed(1) : "New"}
+            <span className="font-normal text-muted-foreground">({count})</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+            <Play className="size-3.5" />
+            {lectures} {lectures === 1 ? "lecture" : "lectures"}
+          </span>
         </div>
 
-        <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug">
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug">
           {course.title}
         </h3>
-
         <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
           {course.description}
         </p>
 
-        {/* Instructor + audience */}
-        <div className="mt-auto flex items-center gap-2.5 pt-1">
-          {avatarUrl ? (
-            <img
-              src={avatarUrl}
-              alt={instructor?.name ?? "Instructor"}
-              loading="lazy"
-              className="size-7 shrink-0 rounded-full object-cover"
-              onError={(event) => {
-                event.currentTarget.style.display = "none";
-              }}
-            />
-          ) : (
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-[10px] font-bold text-teal-700 dark:bg-teal-500/15 dark:text-teal-400">
-              {getInitials(instructor?.name ?? "?")}
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium">
-              {instructor?.name ?? "Unknown instructor"}
-            </p>
-            <p className="text-[11px] text-muted-foreground">Instructor</p>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-muted-foreground">
-            <Users className="size-3.5" />
-            {learners}
+        <div className="mt-auto flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-2">
+            <Avatar className="size-6">
+              <AvatarImage
+                src={course.instructorId?.avatar?.avatar_url}
+                alt={course.instructorId?.name ?? "Instructor"}
+              />
+              <AvatarFallback className="bg-teal-100 text-[10px] font-bold text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
+                {(course.instructorId?.name ?? "?").charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <span className="line-clamp-1">{course.instructorId?.name}</span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1.5">
+            <Layers className="size-3.5" />
+            {sections} {sections === 1 ? "section" : "sections"}
           </span>
         </div>
-
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button
-            onClick={() => navigate(`/user/playCourse/${course._id}`)}
-            className="flex-1 bg-teal-600 text-white hover:bg-teal-500"
-          >
-            <Play className="size-4" />
-            Continue
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => navigate(`/user/courseDetailes/${course._id}`)}
-            className="flex-1"
-          >
-            Details
-            <ArrowRight className="size-4" />
-          </Button>
-        </div>
       </div>
-    </article>
+
+      {/* Actions */}
+      <div className="grid grid-cols-[1fr_auto] gap-2 border-t border-border p-3">
+        <Button
+          type="button"
+          onClick={() => navigate(`/user/playCourse/${course._id}`)}
+          className="bg-teal-600 font-semibold text-white hover:bg-teal-500"
+        >
+          <Play className="size-4" />
+          Start learning
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => navigate(`/user/courseDetailes/${course._id}`)}
+          className="px-4 font-semibold"
+        >
+          Details
+          <ArrowRight className="size-4" />
+        </Button>
+      </div>
+    </motion.article>
   );
 };
 
@@ -211,23 +213,30 @@ const CourseCard = ({ course }: CourseCardProps) => {
 /*  Loading skeleton                                                   */
 /* ------------------------------------------------------------------ */
 
-const CourseSkeleton = () => (
+const CoursesSkeleton = () => (
   <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
     {Array.from({ length: 6 }).map((_, index) => (
       <div
         key={index}
         className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
       >
-        <Skeleton className="aspect-video w-full rounded-none" />
-        <div className="space-y-3 p-4 sm:p-5">
-          <Skeleton className="h-3 w-1/3" />
+        <Skeleton className="h-44 w-full rounded-none" />
+        <div className="space-y-3 p-4">
+          <div className="flex justify-between">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-4 w-20" />
+          </div>
           <Skeleton className="h-5 w-4/5" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />
-          <div className="flex gap-2 pt-1">
-            <Skeleton className="h-9 flex-1 rounded-md" />
-            <Skeleton className="h-9 flex-1 rounded-md" />
+          <div className="flex justify-between pt-2">
+            <Skeleton className="h-6 w-28 rounded-full" />
+            <Skeleton className="h-4 w-20" />
           </div>
+        </div>
+        <div className="grid grid-cols-[1fr_auto] gap-2 border-t border-border p-3">
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-24" />
         </div>
       </div>
     ))}
@@ -242,8 +251,7 @@ const PurchasedCourses = () => {
   const [courses, setCourses] = useState<ICourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [level, setLevel] = useState("all");
-  const [sort, setSort] = useState<SortKey>("recent");
+  const [sort, setSort] = useState<SortKey>("newest");
   const [retryKey, setRetryKey] = useState(0);
 
   const userId = useSelector((state: IUser) => state._id);
@@ -253,11 +261,6 @@ const PurchasedCourses = () => {
   /* ----------------------------- data ----------------------------- */
   useEffect(() => {
     let mounted = true;
-
-    if (!userId) {
-      setLoading(false);
-      return;
-    }
 
     const fetchCourses = async () => {
       setLoading(true);
@@ -284,73 +287,63 @@ const PurchasedCourses = () => {
   }, [err]);
 
   /* --------------------------- derived ---------------------------- */
-  const categories = new Set(
-    courses.map((course) => course.category).filter(Boolean),
-  ).size;
-  const inPlan = courses.filter((course) => course.subscription).length;
-  const totalLearners = courses.reduce(
-    (sum, course) => sum + getStudentCount(course),
-    0,
-  );
-
-  const levels = Array.from(
-    new Set(courses.map((course) => course.level).filter(Boolean)),
-  );
-
   const needle = query.trim().toLowerCase();
-  const visibleCourses = sortCourses(
-    courses.filter((course) => {
-      if (level !== "all" && course.level !== level) return false;
-      if (!needle) return true;
-      return (
-        course.title.toLowerCase().includes(needle) ||
-        course.description.toLowerCase().includes(needle) ||
-        course.category.toLowerCase().includes(needle) ||
-        instructorName(course).toLowerCase().includes(needle)
-      );
-    }),
+  const visibleCourses = sortBy(
+    courses.filter(
+      (course) => !needle || matchesQuery(course, needle),
+    ),
     sort,
   );
 
+  const totalLectures = courses.reduce(
+    (total, course) => total + getLectureCount(course),
+    0,
+  );
+  const totalSections = courses.reduce(
+    (total, course) => total + getSectionCount(course),
+    0,
+  );
+  const reviews = courses.flatMap(getReviews);
+  const overallRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + (Number(review.stars) || 0), 0) /
+      reviews.length
+    : 0;
+
   const statCards: {
     label: string;
-    value: number;
-    icon: typeof BookOpen;
+    value: string | number;
+    icon: LucideIcon;
     iconClass: string;
   }[] = [
     {
-      label: "Total courses",
+      label: "Courses",
       value: courses.length,
       icon: BookOpen,
       iconClass:
         "bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-400",
     },
     {
-      label: "Categories",
-      value: categories,
+      label: "Lectures",
+      value: totalLectures,
+      icon: Play,
+      iconClass:
+        "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400",
+    },
+    {
+      label: "Sections",
+      value: totalSections,
       icon: Layers,
       iconClass:
         "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400",
     },
     {
-      label: "In your plan",
-      value: inPlan,
-      icon: BadgeCheck,
+      label: "Avg. rating",
+      value: reviews.length ? overallRating.toFixed(1) : "—",
+      icon: Star,
       iconClass:
         "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
     },
-    {
-      label: "Learners enrolled",
-      value: totalLearners,
-      icon: Users,
-      iconClass: "bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400",
-    },
   ];
-
-  const clearFilters = () => {
-    setQuery("");
-    setLevel("all");
-  };
 
   /* ---------------------------- render ---------------------------- */
   return (
@@ -361,7 +354,7 @@ const PurchasedCourses = () => {
 
         <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
           {/* ------------------------- Hero ------------------------- */}
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-800 px-6 py-8 text-white sm:px-10 sm:py-10">
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-600 via-teal-500 to-emerald-600 px-6 py-8 text-white sm:px-10 sm:py-10">
             <span
               aria-hidden
               className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full bg-white/10"
@@ -374,22 +367,21 @@ const PurchasedCourses = () => {
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-xl">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
-                  <Library className="size-3.5" />
+                  <BookOpen className="size-3.5" />
                   My learning
                 </span>
                 <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-                  Your course library
+                  Your purchased courses
                 </h1>
                 <p className="mt-2 text-sm text-white/80 sm:text-base">
-                  Every course you own lives here — jump back into a lesson
-                  whenever you&apos;re ready.
+                  Everything you own, in one place — jump back into a lesson
+                  whenever you are ready.
                 </p>
-                {!loading && courses.length > 0 && (
+                {courses.length > 0 && (
                   <p className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold">
-                    <BookOpen className="size-4" />
-                    {courses.length} {courses.length === 1 ? "course" : "courses"}
-                    {" · "}
-                    {categories} {categories === 1 ? "category" : "categories"}
+                    <CircleCheckBig className="size-4" />
+                    {courses.length}{" "}
+                    {courses.length === 1 ? "course" : "courses"} enrolled
                   </p>
                 )}
               </div>
@@ -402,13 +394,13 @@ const PurchasedCourses = () => {
           </section>
 
           {/* ---------------------- Loading ------------------------ */}
-          {loading && <CourseSkeleton />}
+          {loading && <CoursesSkeleton />}
 
           {/* ------------------------ Error ------------------------ */}
           {!loading && err && courses.length === 0 && (
             <div className="mt-6 flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
               <span className="rounded-2xl bg-rose-50 p-4 text-rose-500 dark:bg-rose-500/10">
-                <Library className="size-6" />
+                <Ban className="size-6" />
               </span>
               <div>
                 <h2 className="text-base font-semibold">
@@ -436,11 +428,11 @@ const PurchasedCourses = () => {
               </span>
               <div>
                 <h2 className="text-lg font-semibold">
-                  You haven&apos;t enrolled in any course yet
+                  You haven&apos;t purchased any courses yet
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Browse the catalogue and grab a course — it will show up here
-                  right after checkout.
+                  Browse the catalogue and grab your first course — it will
+                  show up right here.
                 </p>
               </div>
               <Button
@@ -477,86 +469,51 @@ const PurchasedCourses = () => {
                 ))}
               </section>
 
-              <section className="mt-8 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-                <div className="min-w-0">
+              <section className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
                   <h2 className="text-lg font-semibold tracking-tight">
-                    Your courses
+                    All courses
                   </h2>
                   <p className="text-sm text-muted-foreground">
                     {visibleCourses.length} of {courses.length}{" "}
                     {courses.length === 1 ? "course" : "courses"}
                   </p>
-
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {["all", ...levels].map((item) => {
-                      const isActive = level === item;
-                      const count =
-                        item === "all"
-                          ? courses.length
-                          : courses.filter((course) => course.level === item)
-                              .length;
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          aria-pressed={isActive}
-                          onClick={() => setLevel(item)}
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
-                            isActive
-                              ? "border-teal-600 bg-teal-600 text-white shadow-sm"
-                              : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
-                          )}
-                        >
-                          {item === "all" ? "All levels" : item}
-                          <span
-                            className={cn(
-                              "rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
-                              isActive
-                                ? "bg-white/20 text-white"
-                                : "bg-muted text-muted-foreground",
-                            )}
-                          >
-                            {count}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <div className="relative w-full sm:w-64">
+                  <div className="relative w-full sm:w-72">
                     <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       type="search"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Search your courses"
+                      placeholder="Search title, instructor, topic"
                       aria-label="Search your courses"
-                      className="rounded-full pl-9 pr-4"
+                      className="h-10 rounded-full pl-9 pr-4"
                     />
                   </div>
 
-                  <Select
-                    value={sort}
-                    onValueChange={(value) => setSort(value as SortKey)}
-                  >
-                    <SelectTrigger
-                      aria-label="Sort courses"
-                      className="w-full rounded-full sm:w-56"
-                    >
-                      <ArrowUpDown className="size-4" />
-                      <SelectValue placeholder="Sort by" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SORT_OPTIONS.map((option) => (
-                        <SelectItem key={option.key} value={option.key}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="flex flex-wrap gap-2">
+                    {SORTS.map((item) => {
+                      const isActive = sort === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => setSort(item.key)}
+                          className={cn(
+                            "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+                            isActive
+                              ? "border-teal-600 bg-teal-600 text-white shadow-sm"
+                              : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
+                          )}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </section>
             </>
@@ -570,15 +527,20 @@ const PurchasedCourses = () => {
               </span>
               <div>
                 <h2 className="text-base font-semibold">
-                  No courses match your filters
+                  No courses match your search
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Try a different keyword, or clear the filters to see your
-                  whole library again.
+                  Try a different keyword to find what you are looking for.
                 </p>
               </div>
-              <Button variant="outline" onClick={clearFilters}>
-                Clear filters
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setQuery("");
+                  setSort("newest");
+                }}
+              >
+                Clear search
               </Button>
             </div>
           )}
@@ -592,13 +554,7 @@ const PurchasedCourses = () => {
               className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
             >
               {visibleCourses.map((course) => (
-                <motion.div
-                  key={course._id}
-                  variants={staggerItem}
-                  className="h-full"
-                >
-                  <CourseCard course={course} />
-                </motion.div>
+                <CourseCard key={course._id} course={course} />
               ))}
             </motion.div>
           )}
@@ -609,4 +565,4 @@ const PurchasedCourses = () => {
   );
 };
 
-export default PurchasedCourses;
+export default React.memo(PurchasedCourses);
